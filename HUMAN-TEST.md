@@ -6,8 +6,9 @@ Run in a GitHub Codespace on the `build/wip` branch. Sections are in order; each
 
 ```bash
 git checkout build/wip
-export MISTRAL_API_KEY=your-key
 python -c "import openai, presidio_analyzer, pypdf, chromadb; print('deps ok')"
+ollama pull qwen2.5:0.5b   # core agent runs on local Ollama — no API key needed
+export ELEVENLABS_API_KEY=your-key   # only needed for section 6 (voice, free tier)
 ```
 
 - `deps ok` prints without error
@@ -98,27 +99,13 @@ Never commit `token.json` or `credentials.json`.
 
 ```bash
 pip install -r requirements.txt
-sudo apt install sox        # or: brew install sox
-export MISTRAL_API_KEY=...
+sudo apt install sox libsox-fmt-mp3   # or: brew install sox
+export ELEVENLABS_API_KEY=...          # free tier at elevenlabs.io
 ```
 
-Create a voice once (account-bound `voice_id` — each student creates their own):
+No voice creation needed — the code defaults to ElevenLabs' preset voice "Rachel" (`21m00Tcm4TlvDq8ikWAM`). To use a different one, list your account's voices (`GET https://api.elevenlabs.io/v1/voices` with the `xi-api-key` header) and set `ELEVENLABS_VOICE_ID`.
 
 ```bash
-python - <<'EOF'
-import base64, os, requests
-key = os.environ["MISTRAL_API_KEY"]
-sample = base64.b64encode(open("sample.wav", "rb").read()).decode()
-r = requests.post("https://api.mistral.ai/v1/audio/voices",
-    headers={"Authorization": f"Bearer {key}"},
-    json={"name": "my-voice", "sample_audio": sample,
-          "sample_filename": "sample.wav", "languages": ["en"]})
-print(r.json()["id"])
-EOF
-```
-
-```bash
-export MISTRAL_VOICE_ID=<the-id-printed-above>
 python -m agent.main --voice
 ```
 
@@ -133,7 +120,7 @@ Gateway (sq2):
 
 ```bash
 pip install "litellm[proxy]"
-litellm --model mistral/mistral-small-latest
+litellm --model ollama/qwen2.5:0.5b
 ```
 
 Edit `base_url` in `agent/main.py` to `http://localhost:4000/v1` (key `sk-1234`) — behaviour must be identical.
@@ -152,4 +139,4 @@ Point `base_url` at `http://localhost:11434/v1` (`api_key="ollama"`) — expect 
 - Anything that deviates: report it so it gets fixed on `build/wip` before pass 2 starts
 - Sections 5–6 clear the two `human-check` rows in PROGRESS.md — after they pass, sq1 and sq4 can be marked `done`
 - Pass 2 (clean replay onto `main`) begins only from a fully green pass 1
-- Rotate the `MISTRAL_API_KEY` used for testing once finished — it was shared in plain text during the build session
+- Rotate the `ELEVENLABS_API_KEY` used for testing once finished — it was shared in plain text during the build session
