@@ -1,4 +1,5 @@
 openai
+requests
 presidio-analyzer
 presidio-anonymizer
 pypdf

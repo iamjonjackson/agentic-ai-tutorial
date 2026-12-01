@@ -7,9 +7,11 @@ from agent import rag, tools_fs, tools_gmail
 from agent.scrub import scrub
 
 client = OpenAI(
-    api_key=os.environ["MISTRAL_API_KEY"],
-    base_url="https://api.mistral.ai/v1",
+    api_key=os.environ.get("OLLAMA_API_KEY", "ollama"),
+    base_url=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434/v1"),
 )
+
+MODEL = os.environ.get("OLLAMA_MODEL", "qwen2.5:0.5b")
 
 SYSTEM_MESSAGE = "You are a terminal assistant. Be concise."
 TOOLS = tools_fs.TOOLS + rag.RAG_TOOLS + tools_gmail.GMAIL_TOOLS
@@ -24,7 +26,7 @@ policy.ASK.add("send_mail")
 def run_agent(messages, max_turns=25):
     for _ in range(max_turns):
         reply = client.chat.completions.create(
-            model="mistral-small-latest",
+            model=MODEL,
             messages=messages,
             tools=TOOLS,
         )

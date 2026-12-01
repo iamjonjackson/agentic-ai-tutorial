@@ -7,11 +7,11 @@ from openai import OpenAI
 from pypdf import PdfReader
 
 client = OpenAI(
-    api_key=os.environ["MISTRAL_API_KEY"],
-    base_url="https://api.mistral.ai/v1",
+    api_key=os.environ.get("OLLAMA_API_KEY", "ollama"),
+    base_url=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434/v1"),
 )
 
-EMBED_MODEL = "mistral-embed"
+EMBED_MODEL = os.environ.get("OLLAMA_EMBED_MODEL", "nomic-embed-text")
 
 chroma = chromadb.PersistentClient(path=".rag")
 col = chroma.get_or_create_collection("docs")
