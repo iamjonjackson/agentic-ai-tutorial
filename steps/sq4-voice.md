@@ -1,12 +1,12 @@
-# steps/sq4-voice.md — Side quest 4: voice input/output via Mistral audio
+# steps/sq4-voice.md — Side quest 4: voice input/output via ElevenLabs
 
 ## Goal
-Speech as an input/output modality on the same agent loop, using Voxtral STT and TTS.
+Speech as an input/output modality on the same agent loop, using ElevenLabs Scribe (STT) and TTS. ElevenLabs has a free tier; the previously used Mistral/Voxtral audio API did not, so the voice path moved here.
 
 ## Do
-1. On a local machine (codespaces have no microphone passthrough): install sox, set MISTRAL_API_KEY.
-2. `transcribe()`: record with `sox -d out.wav`, POST to `https://api.mistral.ai/v1/audio/transcriptions` (model `voxtral-mini-2602`, language "en" — reality note: `voxtral-small-latest` is a chat/audio-understanding model, not a valid transcription model name).
-3. `speak(text)`: first create a voice via `POST /v1/audio/voices` (name + base64 sample audio) to get a `voice_id` — the TTS API requires a `voice_id`, there is no preset voice named "alpha" (that was the original step text; the API has changed). Then POST to `https://api.mistral.ai/v1/audio/speech` (model `voxtral-mini-tts-latest`, `voice_id`, `response_format: "wav"`); the response is JSON with base64 `audio_data`, decode and play with sox. Read the voice_id from the `MISTRAL_VOICE_ID` environment variable.
+1. On a local machine (codespaces have no microphone passthrough): install sox, set `ELEVENLABS_API_KEY` (free tier at elevenlabs.io).
+2. `transcribe()`: record with `sox -d out.wav`, POST to `https://api.elevenlabs.io/v1/speech-to-text` (header `xi-api-key`, multipart `file`, form fields `model_id="scribe_v1"`, `language_code="en"`); the JSON response's `text` field is the transcript.
+3. `speak(text)`: POST to `https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128` (header `xi-api-key`, JSON body `{"model_id": "eleven_multilingual_v2", "text": ...}`); the response body is binary MP3 — write it to disk and play with `sox reply.mp3 -d` (install `libsox-fmt-mp3` if sox lacks mp3 support). The voice comes from the `ELEVENLABS_VOICE_ID` environment variable, defaulting to the preset voice "Rachel" (`21m00Tcm4TlvDq8ikWAM`); list your account's voices with `GET /v1/voices`.
 4. Add a typed/voice input mode toggle (`python -m agent.main --voice`), and optionally route final answers through `speak()` in voice mode.
 
 ## Production parallels

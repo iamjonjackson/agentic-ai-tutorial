@@ -59,5 +59,5 @@ Stage-boundary commits are tagged `stage-0`, `stage-1`, ... and side quests `sq-
 
 ## Reference notes
 
-- All model calls: Mistral OpenAI-compatible endpoint, `https://api.mistral.ai/v1`, model `mistral-small-latest`, via the `openai` Python SDK. API key comes from the `MISTRAL_API_KEY` environment variable. Never hardcode keys.
+- Chat and embedding model calls: local Ollama OpenAI-compatible endpoint `http://localhost:11434/v1` (override with `OLLAMA_BASE_URL` / `OLLAMA_API_KEY`), chat model `OLLAMA_MODEL` (default `qwen2.5:0.5b`), embedding model `OLLAMA_EMBED_MODEL` (default `nomic-embed-text`), via the `openai` Python SDK. No paid API key, no Mistral dependency (no free tier). Voice STT/TTS: ElevenLabs `https://api.elevenlabs.io/v1` (free tier), key from `ELEVENLABS_API_KEY`, voice from `ELEVENLABS_VOICE_ID`. Never hardcode keys.
 - Tool results are capped and state their truncation. Guardrails are structural (policy check, path jail), never prompt-only.

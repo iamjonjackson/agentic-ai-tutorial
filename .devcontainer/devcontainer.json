@@ -5,5 +5,5 @@
     "ghcr.io/devcontainers/features/common-utils:2": {},
     "ghcr.io/devcontainers/features/ollama:1": {}
   },
-  "postCreateCommand": "pip install openai presidio-analyzer presidio-anonymizer pypdf chromadb google-api-python-client google-auth-httplib2 google-auth-oauthlib"
+  "postCreateCommand": "pip install openai requests presidio-analyzer presidio-anonymizer pypdf chromadb google-api-python-client google-auth-httplib2 google-auth-oauthlib"
 }

@@ -4,14 +4,14 @@ import sys
 
 import requests
 
-API_BASE = "https://api.mistral.ai/v1"
-STT_MODEL = "voxtral-mini-2602"
-TTS_MODEL = "voxtral-mini-tts-latest"
-VOICE_ID = os.environ.get("MISTRAL_VOICE_ID", "")
+API_BASE = "https://api.elevenlabs.io/v1"
+STT_MODEL = "scribe_v1"
+TTS_MODEL = "eleven_multilingual_v2"
+VOICE_ID = os.environ.get("ELEVENLABS_VOICE_ID", "21m00Tcm4TlvDq8ikWAM")
 
 
 def _api_key():
-    return os.environ["MISTRAL_API_KEY"]
+    return os.environ["ELEVENLABS_API_KEY"]
 
 
 def record(out_path="out.wav"):
@@ -22,31 +22,25 @@ def record(out_path="out.wav"):
 def transcribe(audio_path="out.wav", language="en"):
     with open(audio_path, "rb") as f:
         reply = requests.post(
-            f"{API_BASE}/audio/transcriptions",
-            headers={"Authorization": f"Bearer {_api_key()}"},
+            f"{API_BASE}/speech-to-text",
+            headers={"xi-api-key": _api_key()},
             files={"file": (audio_path, f, "audio/wav")},
-            data={"model": STT_MODEL, "language": language},
+            data={"model_id": STT_MODEL, "language_code": language},
         )
     reply.raise_for_status()
     return reply.json()["text"]
 
 
-def speak(text, out_path="reply.wav"):
+def speak(text, out_path="reply.mp3"):
     reply = requests.post(
-        f"{API_BASE}/audio/speech",
-        headers={"Authorization": f"Bearer {_api_key()}"},
-        json={
-            "model": TTS_MODEL,
-            "voice_id": VOICE_ID,
-            "input": text,
-            "response_format": "wav",
-        },
+        f"{API_BASE}/text-to-speech/{VOICE_ID}",
+        headers={"xi-api-key": _api_key(), "Content-Type": "application/json"},
+        params={"output_format": "mp3_44100_128"},
+        json={"model_id": TTS_MODEL, "text": text},
     )
     reply.raise_for_status()
-    import base64
-
     with open(out_path, "wb") as f:
-        f.write(base64.b64decode(reply.json()["audio_data"]))
+        f.write(reply.content)
     subprocess.run(["sox", out_path, "-d"], check=True)
     return out_path
 

@@ -2,7 +2,7 @@
 
 ## One-time setup
 
-1. Create the empty GitHub repo (private for now). Add `MISTRAL_API_KEY` as a repo Codespaces secret.
+1. Create the empty GitHub repo (private for now). Add `ELEVENLABS_API_KEY` as a repo Codespaces secret (free tier; only the voice side quest needs it — the core agent runs on local Ollama with no key).
 2. Copy the files in this package into the repo root:
    - `AGENTS.md` — agent conventions, read every session
    - `BUILDPLAN.md` — the two-pass method
@@ -34,7 +34,7 @@ The diff-against-build/wip check is the tutorial's own test: if the agent cannot
 ## Keeping it moving
 
 - Expect the agent to mark Gmail (`sq1`) and voice (`sq4`) as `human-check` — those need you. Everything else in the plan is agent-testable in the codespace.
-- Watch quota: every step test makes live model calls. Tests are designed to stay tiny; if you hit rate limits, wait and resume with the standard prompt.
+- Watch quota: core step tests run against local Ollama, so there is no API cost; only the voice side quest (ElevenLabs free tier) makes live calls. Keep those test prompts tiny; if you hit rate limits, wait and resume with the standard prompt.
 - PROGRESS.md is the dashboard. Read it between sessions; if a step is `blocked`, decide whether to fix the environment or amend the step file.
 
 ## Finish
