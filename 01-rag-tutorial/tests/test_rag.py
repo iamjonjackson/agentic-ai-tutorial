@@ -12,12 +12,10 @@ class FakeCollection:
     def __init__(self):
         self.added = None
         self.query_result = {"documents": [[]]}
+        self.query = mock.MagicMock(side_effect=lambda query_embeddings, n_results: self.query_result)
 
     def add(self, documents, embeddings, ids):
         self.added = {"documents": documents, "embeddings": embeddings, "ids": ids}
-
-    def query(self, query_embeddings, n_results):
-        return self.query_result
 
 
 class FakeChroma:
@@ -92,6 +90,28 @@ class TestIngest(unittest.TestCase):
         self.assertEqual(rag.col.added["documents"], ["aaaa", "bbbb", "cccc"])
         self.assertEqual(rag.col.added["ids"], ["paper.pdf-0", "paper.pdf-1", "paper.pdf-2"])
         self.assertEqual(message, "ingested 3 chunks from paper.pdf")
+
+
+class TestSearch(unittest.TestCase):
+    def setUp(self):
+        rag.col = FakeCollection()
+        rag._embed = mock.MagicMock(return_value=[[0.5, 0.5]])
+
+    def test_search_joins_top_k_documents(self):
+        rag.col.query_result = {"documents": [["chunk one", "chunk two"]]}
+        result = rag.search("a question", k=2)
+        rag.col.query.assert_called_once_with(query_embeddings=[[0.5, 0.5]], n_results=2)
+        rag._embed.assert_called_once_with(["a question"])
+        self.assertEqual(result, "chunk one\n---\nchunk two")
+
+    def test_search_with_empty_store(self):
+        rag.col.query_result = {"documents": [[]]}
+        self.assertEqual(rag.search("anything"), "(no documents ingested)")
+
+    def test_search_docs_tool_is_registered(self):
+        self.assertEqual(rag.RAG_TOOL_IMPLS["search_docs"], rag.search_docs)
+        self.assertEqual(rag.RAG_TOOLS[0]["function"]["name"], "search_docs")
+        self.assertEqual(rag.RAG_TOOLS[0]["function"]["parameters"]["required"], ["query"])
 
 
 class TestChunk(unittest.TestCase):

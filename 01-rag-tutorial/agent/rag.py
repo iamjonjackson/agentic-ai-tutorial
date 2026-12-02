@@ -47,5 +47,39 @@ def ingest(pdf_path, chunk_size=1000, delimiter="\n\n"):
     return f"ingested {len(chunks)} chunks from {pdf_path}"
 
 
-if __name__ == "__main__":
-    print(ingest("data/sample.pdf", chunk_size=400))
+def search(query, k=3):
+    query_embedding = _embed([query])[0]
+    result = col.query(query_embeddings=[query_embedding], n_results=k)
+    docs = result["documents"][0]
+    if not docs:
+        return "(no documents ingested)"
+    return "\n---\n".join(docs)
+
+
+def search_docs(query):
+    return search(query)
+
+
+RAG_TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "search_docs",
+            "description": "Search the ingested PDF documents for relevant passages.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "description": "What to look for in the documents.",
+                    },
+                },
+                "required": ["query"],
+            },
+        },
+    },
+]
+
+RAG_TOOL_IMPLS = {
+    "search_docs": search_docs,
+}
