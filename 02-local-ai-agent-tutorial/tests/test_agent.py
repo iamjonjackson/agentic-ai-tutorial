@@ -215,5 +215,42 @@ class TestPolicy(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.tmp, "nope")))
 
 
+class TestProjectMemory(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_loads_agent_md(self):
+        with open(os.path.join(self.tmp, "AGENT.md"), "w") as f:
+            f.write("rule one")
+        self.assertEqual(agent_main.load_project_memory(self.tmp), "rule one")
+
+    def test_prefers_agent_md_over_claude_md_and_caps_at_4000(self):
+        with open(os.path.join(self.tmp, "AGENT.md"), "w") as f:
+            f.write("a" * 5000)
+        with open(os.path.join(self.tmp, "CLAUDE.md"), "w") as f:
+            f.write("claude rules")
+        memory = agent_main.load_project_memory(self.tmp)
+        self.assertEqual(len(memory), 4000)
+
+    def test_returns_empty_when_no_memory_file(self):
+        self.assertEqual(agent_main.load_project_memory(self.tmp), "")
+
+    def test_main_injects_memory_as_first_user_message(self):
+        with open(os.path.join(self.tmp, "AGENT.md"), "w") as f:
+            f.write("always be brief")
+        agent_main.client = mock.MagicMock()
+        agent_main.client.chat.completions.create.return_value = make_reply("ok")
+        inputs = iter(["hello", "exit"])
+        with mock.patch("agent.main.os.getcwd", return_value=self.tmp):
+            with mock.patch("builtins.input", lambda prompt="": next(inputs)):
+                with mock.patch("builtins.print"):
+                    agent_main.main()
+        first_call_messages = agent_main.client.chat.completions.create.call_args_list[0].kwargs["messages"]
+        self.assertIn({"role": "user", "content": "always be brief"}, first_call_messages)
+
+
 if __name__ == "__main__":
     unittest.main()
