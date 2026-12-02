@@ -86,14 +86,33 @@ RAG_TOOL_IMPLS = {
 }
 
 
+USAGE = "usage: python -m agent.rag <pdf> [chunk_size] | count | peek [n] | search <query> [k]"
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if not argv:
-        print("usage: python -m agent.rag <pdf> [chunk_size]")
+        print(USAGE)
         sys.exit(1)
-    pdf = argv[0]
-    size = int(argv[1]) if len(argv) > 1 else 1000
-    print(ingest(pdf, chunk_size=size))
+    cmd = argv[0]
+    if cmd == "count":
+        print(f"{col.count()} chunks stored in collection '{col.name}'")
+    elif cmd == "peek":
+        n = int(argv[1]) if len(argv) > 1 else 3
+        result = col.get(limit=n, include=["documents", "embeddings"])
+        for doc_id, doc, emb in zip(result["ids"], result["documents"], result["embeddings"]):
+            print(f"--- {doc_id} (embedding dim {len(emb)})")
+            print(doc[:200])
+    elif cmd == "search":
+        if len(argv) < 2:
+            print("usage: python -m agent.rag search <query> [k]")
+            sys.exit(1)
+        k = int(argv[2]) if len(argv) > 2 else 3
+        print(search(argv[1], k=k))
+    else:
+        pdf = cmd
+        size = int(argv[1]) if len(argv) > 1 else 1000
+        print(ingest(pdf, chunk_size=size))
 
 
 if __name__ == "__main__":

@@ -1,3 +1,5 @@
+import contextlib
+import io
 import sys
 import types
 import unittest
@@ -10,12 +12,21 @@ sys.modules.setdefault("openai", _fake_openai)
 
 class FakeCollection:
     def __init__(self):
+        self.name = "docs"
         self.added = None
+        self.count_value = 0
+        self.get_result = {"ids": [], "documents": [], "embeddings": []}
         self.query_result = {"documents": [[]]}
         self.query = mock.MagicMock(side_effect=lambda query_embeddings, n_results: self.query_result)
 
     def add(self, documents, embeddings, ids):
         self.added = {"documents": documents, "embeddings": embeddings, "ids": ids}
+
+    def count(self):
+        return self.count_value
+
+    def get(self, limit=3, include=None):
+        return self.get_result
 
 
 class FakeChroma:
@@ -126,6 +137,45 @@ class TestCli(unittest.TestCase):
             ingest.assert_called_once_with("paper.pdf", chunk_size=500)
         with self.assertRaises(SystemExit):
             rag.main([])
+
+
+class TestCliCommands(unittest.TestCase):
+    def setUp(self):
+        rag.col = FakeCollection()
+
+    def test_count_command(self):
+        rag.col.count_value = 7
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rag.main(["count"])
+        self.assertIn("7 chunks", buf.getvalue())
+        self.assertIn("docs", buf.getvalue())
+
+    def test_peek_command_shows_chunk_and_embedding_dim(self):
+        rag.col.get_result = {
+            "ids": ["paper.pdf-0"],
+            "documents": ["hello world"],
+            "embeddings": [[0.1] * 768],
+        }
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rag.main(["peek", "1"])
+        out = buf.getvalue()
+        self.assertIn("paper.pdf-0", out)
+        self.assertIn("embedding dim 768", out)
+        self.assertIn("hello world", out)
+
+    def test_search_command_calls_search_with_query_and_k(self):
+        with mock.patch.object(rag, "search", return_value="chunk one\n---\nchunk two") as search:
+            buf = io.StringIO()
+            with contextlib.redirect_stdout(buf):
+                rag.main(["search", "what is rag", "2"])
+        search.assert_called_once_with("what is rag", k=2)
+        self.assertIn("chunk one", buf.getvalue())
+
+    def test_search_command_requires_query(self):
+        with self.assertRaises(SystemExit):
+            rag.main(["search"])
 
 
 class TestChunk(unittest.TestCase):
