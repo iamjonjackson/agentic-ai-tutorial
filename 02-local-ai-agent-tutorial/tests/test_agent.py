@@ -132,5 +132,37 @@ class TestFsTools(unittest.TestCase):
         self.assertIn("outside jail", result)
 
 
+class TestSearchFiles(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        tools_fs.JAIL_ROOT = os.path.realpath(self.tmp)
+        tools_fs.CWD["cwd"] = os.path.realpath(self.tmp)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_finds_pattern_in_nested_file(self):
+        tools_fs.mkdir("pkg")
+        tools_fs.write_file("pkg/notes.txt", "hello\nTODO: fix this\nbye")
+        result = tools_fs.search_files("TODO", path="pkg")
+        self.assertIn("TODO: fix this", result)
+        self.assertIn("notes.txt:2:", result)
+
+    def test_no_matches_message(self):
+        tools_fs.write_file("a.txt", "nothing here")
+        self.assertEqual(tools_fs.search_files("zzz"), "(no matches for 'zzz')")
+
+    def test_results_capped_with_truncation_notice(self):
+        tools_fs.write_file("many.txt", "\n".join(f"hit {i}" for i in range(10)))
+        result = tools_fs.search_files("hit", max_results=3)
+        self.assertIn("(truncated at 3 matches", result)
+        self.assertEqual(len([l for l in result.splitlines() if ":hit " in l]), 3)
+
+    def test_skips_hidden_directories(self):
+        tools_fs.mkdir(".hidden")
+        tools_fs.write_file(".hidden/secret.txt", "TODO hidden")
+        self.assertEqual(tools_fs.search_files("TODO"), "(no matches for 'TODO')")
+
+
 if __name__ == "__main__":
     unittest.main()
