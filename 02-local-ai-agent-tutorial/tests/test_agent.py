@@ -1,4 +1,8 @@
+import json
+import os
+import shutil
 import sys
+import tempfile
 import types
 import unittest
 from unittest import mock
@@ -8,6 +12,7 @@ _fake_openai.OpenAI = mock.MagicMock()
 sys.modules.setdefault("openai", _fake_openai)
 
 from agent import main as agent_main
+from agent import tools_fs
 
 
 def make_reply(content, tool_calls=None):
@@ -71,6 +76,60 @@ class TestRunAgent(unittest.TestCase):
         with mock.patch("builtins.print"):
             agent_main.run_agent([], max_turns=3)
         self.assertEqual(agent_main.client.chat.completions.create.call_count, 3)
+
+
+class TestFsTools(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        tools_fs.JAIL_ROOT = os.path.realpath(self.tmp)
+        tools_fs.CWD["cwd"] = os.path.realpath(self.tmp)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def _call(self, name, args):
+        return types.SimpleNamespace(
+            function=types.SimpleNamespace(name=name, arguments=json.dumps(args))
+        )
+
+    def test_write_and_read_roundtrip(self):
+        tools_fs.write_file("sub/hello.txt", "hi there")
+        self.assertEqual(tools_fs.read_file("sub/hello.txt"), "hi there")
+        self.assertIn("hello.txt", tools_fs.list_dir("sub"))
+
+    def test_jail_blocks_paths_outside_root(self):
+        with self.assertRaises(PermissionError):
+            tools_fs.read_file("/etc/passwd")
+        with self.assertRaises(PermissionError):
+            tools_fs.write_file("../escape.txt", "nope")
+
+    def test_read_truncation_notice_and_offset(self):
+        tools_fs.write_file("big.txt", "x" * 9000)
+        first = tools_fs.read_file("big.txt")
+        self.assertIn("(truncated at 8000 bytes; re-read with offset=8000 for more)", first)
+        rest = tools_fs.read_file("big.txt", offset=8000)
+        self.assertEqual(rest, "x" * 1000)
+
+    def test_cd_changes_cwd_and_rejects_files(self):
+        tools_fs.mkdir("inner")
+        tools_fs.write_file("plain.txt", "x")
+        self.assertIn("cwd is now", tools_fs.cd("inner"))
+        self.assertTrue(tools_fs.CWD["cwd"].endswith("inner"))
+        tools_fs.cd("..")
+        self.assertIn("not a directory", tools_fs.cd("plain.txt"))
+
+    def test_dispatch_unknown_tool_and_appends_reminder(self):
+        self.assertEqual(
+            tools_fs.dispatch(self._call("nope", {})), "error: unknown tool nope"
+        )
+        result = tools_fs.dispatch(self._call("write_file", {"path": "a.txt", "content": "data"}))
+        self.assertIn("wrote 4 bytes to a.txt", result)
+        self.assertIn(tools_fs.TOOL_REMINDER, result)
+
+    def test_dispatch_reports_jail_violation_as_error_string(self):
+        result = tools_fs.dispatch(self._call("read_file", {"path": "/etc/passwd"}))
+        self.assertIn("error:", result)
+        self.assertIn("outside jail", result)
 
 
 if __name__ == "__main__":

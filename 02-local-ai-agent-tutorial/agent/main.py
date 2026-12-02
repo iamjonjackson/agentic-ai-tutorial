@@ -2,6 +2,8 @@ import os
 
 from openai import OpenAI
 
+from agent import tools_fs
+
 client = OpenAI(
     api_key=os.environ.get("OLLAMA_API_KEY", "ollama"),
     base_url=os.environ.get("OLLAMA_BASE_URL", "http://localhost:11434/v1"),
@@ -11,11 +13,9 @@ MODEL = os.environ.get("OLLAMA_MODEL", "qwen2.5:0.5b")
 
 SYSTEM_MESSAGE = "You are a terminal assistant. Be concise."
 
-TOOLS = []
+TOOLS = tools_fs.TOOLS
 
-
-def dispatch(call):
-    return f"error: unknown tool {call.function.name}"
+dispatch = tools_fs.dispatch
 
 
 def run_agent(messages, max_turns=25):
