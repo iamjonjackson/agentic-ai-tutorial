@@ -12,7 +12,7 @@ _fake_openai.OpenAI = mock.MagicMock()
 sys.modules.setdefault("openai", _fake_openai)
 
 from agent import main as agent_main
-from agent import tools_fs
+from agent import policy, tools_fs
 
 
 def make_reply(content, tool_calls=None):
@@ -83,9 +83,13 @@ class TestFsTools(unittest.TestCase):
         self.tmp = tempfile.mkdtemp()
         tools_fs.JAIL_ROOT = os.path.realpath(self.tmp)
         tools_fs.CWD["cwd"] = os.path.realpath(self.tmp)
+        self._ask = set(policy.ASK)
+        policy.ASK.clear()
 
     def tearDown(self):
         shutil.rmtree(self.tmp, ignore_errors=True)
+        policy.ASK.clear()
+        policy.ASK.update(self._ask)
 
     def _call(self, name, args):
         return types.SimpleNamespace(
@@ -162,6 +166,53 @@ class TestSearchFiles(unittest.TestCase):
         tools_fs.mkdir(".hidden")
         tools_fs.write_file(".hidden/secret.txt", "TODO hidden")
         self.assertEqual(tools_fs.search_files("TODO"), "(no matches for 'TODO')")
+
+
+class TestPolicy(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        tools_fs.JAIL_ROOT = os.path.realpath(self.tmp)
+        tools_fs.CWD["cwd"] = os.path.realpath(self.tmp)
+        policy.DENY.clear()
+        policy.ASK.clear()
+        policy.ASK.add("write_file")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+        policy.DENY.clear()
+        policy.ASK.clear()
+        policy.ASK.add("write_file")
+
+    def _call(self, name, args):
+        return types.SimpleNamespace(
+            function=types.SimpleNamespace(name=name, arguments=json.dumps(args))
+        )
+
+    def test_policy_check_defaults(self):
+        self.assertEqual(policy.policy_check("write_file", {}), "ask")
+        self.assertEqual(policy.policy_check("read_file", {}), "allow")
+        policy.DENY.add("delete_file")
+        self.assertEqual(policy.policy_check("delete_file", {}), "deny")
+
+    def test_ask_denied_returns_denial_string(self):
+        with mock.patch("builtins.input", return_value="n"):
+            with mock.patch("builtins.print"):
+                result = tools_fs.dispatch(self._call("write_file", {"path": "a.txt", "content": "x"}))
+        self.assertIn("User denied", result)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "a.txt")))
+
+    def test_ask_approved_executes(self):
+        with mock.patch("builtins.input", return_value="y"):
+            with mock.patch("builtins.print"):
+                result = tools_fs.dispatch(self._call("write_file", {"path": "a.txt", "content": "x"}))
+        self.assertIn("wrote 1 bytes", result)
+        self.assertTrue(os.path.exists(os.path.join(self.tmp, "a.txt")))
+
+    def test_deny_refuses_without_executing(self):
+        policy.DENY.add("mkdir")
+        result = tools_fs.dispatch(self._call("mkdir", {"path": "nope"}))
+        self.assertIn("denied by the permission system", result)
+        self.assertFalse(os.path.exists(os.path.join(self.tmp, "nope")))
 
 
 if __name__ == "__main__":
