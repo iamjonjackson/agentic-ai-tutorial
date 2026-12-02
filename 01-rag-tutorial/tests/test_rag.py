@@ -114,6 +114,20 @@ class TestSearch(unittest.TestCase):
         self.assertEqual(rag.RAG_TOOLS[0]["function"]["parameters"]["required"], ["query"])
 
 
+class TestCli(unittest.TestCase):
+    def test_main_ingests_pdf_with_default_chunk_size(self):
+        with mock.patch.object(rag, "ingest", return_value="ingested 2 chunks from paper.pdf") as ingest:
+            rag.main(["paper.pdf"])
+        ingest.assert_called_once_with("paper.pdf", chunk_size=1000)
+
+    def test_main_passes_chunk_size_and_requires_pdf(self):
+        with mock.patch.object(rag, "ingest", return_value="ok") as ingest:
+            rag.main(["paper.pdf", "500"])
+            ingest.assert_called_once_with("paper.pdf", chunk_size=500)
+        with self.assertRaises(SystemExit):
+            rag.main([])
+
+
 class TestChunk(unittest.TestCase):
     def test_prefers_delimiter_inside_window(self):
         text = "aaaa\n\nbbbb\n\ncccc"
