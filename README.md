@@ -10,6 +10,6 @@ More tutorials (agentic loops, tools, policy, memory) will be added as `02-…`,
 
 ## How to work through a tutorial
 
-1. Clone the repo and open the tutorial guide (e.g. `01-rag-tutorial/tutorial.md`).
-2. `cd` into the tutorial's folder (e.g. `cd 01-rag-tutorial`) — all commands run from there.
-3. For each step, create the files exactly as shown, run the test command, then run the "see it work" commands. Each step links to its commit on `main` in case you want to inspect or check out that exact code.
+1. **Read** the tutorial guide on GitHub (or from a clone) — e.g. [`01-rag-tutorial/tutorial.md`](01-rag-tutorial/tutorial.md). You do **not** build inside the cloned repo.
+2. **Build in a fresh, empty folder of your own** (e.g. `mkdir my-rag && cd my-rag`) and work through the steps there, creating each file yourself as the guide shows. The clone/repo exists only so you can read the guide and compare against the reference commits.
+3. For each step: create the files, run the test command, then run the "see it work" commands. Each step links to its commit on `main` — use it only to check your work or grab code if you get stuck.

@@ -1,10 +1,18 @@
 # Tutorial 01 — Retrieval-Augmented Generation (RAG)
 
-> All commands in this guide run from inside this folder: `cd 01-rag-tutorial` from the repo root.
-
 Build RAG from scratch and **see it work at every step**: ingest a PDF, split it into chunks, generate real embeddings with a local model, store them in a vector database, and retrieve relevant passages with semantic search.
 
-The tutorial is a sequence of **6 steps, each one a commit on `main`**. For every step: create the files exactly as shown (each code block is the complete file, ready to copy-paste), run the tests, then run the "see it work" commands and check the output matches. Stuck? Each step links to its commit so you can inspect or check out the exact code.
+## How to use this guide
+
+- **Start clean.** Do not build inside a clone of this repo. Create a brand-new empty folder of your own and work there, e.g.:
+
+  ```bash
+  mkdir my-rag && cd my-rag
+  ```
+
+  All commands below run from that folder. (This repo on GitHub exists only so you can read this guide and use the commit links as a reference.)
+- The tutorial is a sequence of **6 steps, each one a commit on `main`**. For every step: create the files exactly as shown (each code block is the complete file, ready to copy-paste), run the tests, then run the "see it work" commands and check the output matches.
+- Stuck? Each step links to its commit on `main` — open it to compare against your code or grab the exact file. Optionally, `git init` in your own folder and commit after each step to mirror the reference history.
 
 ## Tutorial map
 
@@ -20,7 +28,7 @@ The tutorial is a sequence of **6 steps, each one a commit on `main`**. For ever
 ## Setup (do this once, before step 1)
 
 1. **Python 3.10+** — check with `python3 --version`.
-2. **Install the Python dependencies** (created in step 1), from this folder:
+2. **Python dependencies** — you create `requirements.txt` in step 1; install the dependencies right after creating it:
 
    ```bash
    pip install -r requirements.txt
@@ -441,7 +449,14 @@ python -m unittest discover -s tests
 
 Expected: `Ran 8 tests ... OK`.
 
-**See it work** — ingest the sample PDF. This generates a real embedding for every chunk and stores them:
+**See it work** — ingest the sample PDF. This generates a real embedding for every chunk and stores them. First put the sample PDF in your project (from the reference repo, or use any PDF of your own):
+
+```bash
+mkdir -p data
+# download https://raw.githubusercontent.com/iamjonjackson/agentic-ai-tutorial/main/01-rag-tutorial/data/sample.pdf into data/
+```
+
+Then ingest:
 
 ```bash
 python -m agent.rag data/sample.pdf 400
