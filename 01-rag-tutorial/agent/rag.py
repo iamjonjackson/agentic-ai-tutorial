@@ -1,4 +1,5 @@
 import os
+import sys
 
 import chromadb
 from openai import OpenAI
@@ -83,3 +84,17 @@ RAG_TOOLS = [
 RAG_TOOL_IMPLS = {
     "search_docs": search_docs,
 }
+
+
+def main(argv=None):
+    argv = sys.argv[1:] if argv is None else argv
+    if not argv:
+        print("usage: python -m agent.rag <pdf> [chunk_size]")
+        sys.exit(1)
+    pdf = argv[0]
+    size = int(argv[1]) if len(argv) > 1 else 1000
+    print(ingest(pdf, chunk_size=size))
+
+
+if __name__ == "__main__":
+    main()
