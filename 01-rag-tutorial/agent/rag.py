@@ -1,6 +1,8 @@
 import os
 
+import chromadb
 from openai import OpenAI
+from pypdf import PdfReader
 
 client = OpenAI(
     api_key=os.environ.get("OLLAMA_API_KEY", "ollama"),
@@ -8,6 +10,9 @@ client = OpenAI(
 )
 
 EMBED_MODEL = os.environ.get("OLLAMA_EMBED_MODEL", "nomic-embed-text")
+
+chroma = chromadb.PersistentClient(path=".rag")
+col = chroma.get_or_create_collection("docs")
 
 
 def _embed(texts):
@@ -30,3 +35,17 @@ def _chunk(text, chunk_size=1000, delimiter="\n\n"):
             chunks.append(chunk)
         start = end
     return chunks
+
+
+def ingest(pdf_path, chunk_size=1000, delimiter="\n\n"):
+    reader = PdfReader(pdf_path)
+    text = "\n\n".join(page.extract_text() or "" for page in reader.pages)
+    chunks = _chunk(text, chunk_size, delimiter)
+    embeddings = _embed(chunks)
+    ids = [f"{pdf_path}-{i}" for i in range(len(chunks))]
+    col.add(documents=chunks, embeddings=embeddings, ids=ids)
+    return f"ingested {len(chunks)} chunks from {pdf_path}"
+
+
+if __name__ == "__main__":
+    print(ingest("data/sample.pdf", chunk_size=400))

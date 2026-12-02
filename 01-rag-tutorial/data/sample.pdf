@@ -1,0 +1,115 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R 6 0 R 7 0 R] /Count 5 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 13 0 R >> >> /Contents 8 0 R >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 13 0 R >> >> /Contents 9 0 R >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 13 0 R >> >> /Contents 10 0 R >>
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 13 0 R >> >> /Contents 11 0 R >>
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 13 0 R >> >> /Contents 12 0 R >>
+endobj
+8 0 obj
+<< /Length 412 >>
+stream
+BT
+/F1 11 Tf
+50 750 Td
+14 TL
+(Retrieval-Augmented Generation, or RAG, grounds a language model's answers in external) Tj T*
+(documents. Instead of relying only on what the model memorized during training, a RAG) Tj T*
+(system first retrieves relevant chunks from a knowledge base and then feeds them to the) Tj T*
+(model as context. This reduces hallucinations and lets answers cite up-to-date sources.) Tj T*
+ET
+endstream
+endobj
+9 0 obj
+<< /Length 396 >>
+stream
+BT
+/F1 11 Tf
+50 750 Td
+14 TL
+(A minimal RAG pipeline has three stages: indexing, retrieval, and generation. Indexing) Tj T*
+(splits documents into chunks and embeds them into a vector store. Retrieval embeds the) Tj T*
+(user query and finds the nearest chunks by cosine similarity. Generation passes the query) Tj T*
+(plus the retrieved chunks to a model that composes the final answer.) Tj T*
+ET
+endstream
+endobj
+10 0 obj
+<< /Length 335 >>
+stream
+BT
+/F1 11 Tf
+50 750 Td
+14 TL
+(Embeddings are dense vector representations of text. Semantically similar texts land close) Tj T*
+(together in embedding space, which is what makes nearest-neighbor search meaningful. The) Tj T*
+(nomic-embed-text model produces 768-dimensional vectors and runs fully locally with) Tj T*
+(Ollama.) Tj T*
+ET
+endstream
+endobj
+11 0 obj
+<< /Length 310 >>
+stream
+BT
+/F1 11 Tf
+50 750 Td
+14 TL
+(An agentic system goes one step further: instead of a fixed pipeline, an agent loops,) Tj T*
+(planning, acting with tools, observing the results, and deciding the next step. Retrieval) Tj T*
+(becomes just another tool the agent can call whenever it needs grounded facts.) Tj T*
+ET
+endstream
+endobj
+12 0 obj
+<< /Length 364 >>
+stream
+BT
+/F1 11 Tf
+50 750 Td
+14 TL
+(Chunking strategy matters. Cutting a document at arbitrary character offsets can split a) Tj T*
+(sentence in half, so a common approach is to cut at the last paragraph delimiter inside) Tj T*
+(each window. Even better is overlapping windows, so a fact that spans a boundary still) Tj T*
+(appears whole in at least one chunk.) Tj T*
+ET
+endstream
+endobj
+13 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000139 00000 n 
+0000000266 00000 n 
+0000000393 00000 n 
+0000000521 00000 n 
+0000000649 00000 n 
+0000000777 00000 n 
+0000001240 00000 n 
+0000001687 00000 n 
+0000002074 00000 n 
+0000002436 00000 n 
+0000002852 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R >>
+startxref
+2923
+%%EOF
