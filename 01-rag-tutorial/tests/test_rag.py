@@ -7,6 +7,52 @@ _fake_openai = types.ModuleType("openai")
 _fake_openai.OpenAI = mock.MagicMock()
 sys.modules.setdefault("openai", _fake_openai)
 
+
+class FakeCollection:
+    def __init__(self):
+        self.added = None
+        self.query_result = {"documents": [[]]}
+
+    def add(self, documents, embeddings, ids):
+        self.added = {"documents": documents, "embeddings": embeddings, "ids": ids}
+
+    def query(self, query_embeddings, n_results):
+        return self.query_result
+
+
+class FakeChroma:
+    def __init__(self):
+        self.col = FakeCollection()
+
+    def get_or_create_collection(self, name):
+        return self.col
+
+
+_fake_chromadb = types.ModuleType("chromadb")
+_fake_chromadb.PersistentClient = lambda path: FakeChroma()
+sys.modules.setdefault("chromadb", _fake_chromadb)
+
+
+class FakePage:
+    def __init__(self, text):
+        self._text = text
+
+    def extract_text(self):
+        return self._text
+
+
+class FakePdfReader:
+    pages_text = []
+
+    def __init__(self, path):
+        self.path = path
+        self.pages = [FakePage(t) for t in FakePdfReader.pages_text]
+
+
+_fake_pypdf = types.ModuleType("pypdf")
+_fake_pypdf.PdfReader = FakePdfReader
+sys.modules.setdefault("pypdf", _fake_pypdf)
+
 from agent import rag
 from agent.rag import _chunk
 
@@ -24,6 +70,28 @@ class TestEmbed(unittest.TestCase):
 
     def test_default_embed_model_is_nomic(self):
         self.assertEqual(rag.EMBED_MODEL, "nomic-embed-text")
+
+
+class TestIngest(unittest.TestCase):
+    def setUp(self):
+        rag.col = FakeCollection()
+        rag._embed = mock.MagicMock(side_effect=lambda texts: [[float(i)] for i in range(len(texts))])
+        FakePdfReader.pages_text = ["alpha beta", "", "gamma delta"]
+
+    def test_ingest_chunks_embeds_and_stores(self):
+        message = rag.ingest("paper.pdf", chunk_size=1000)
+        added = rag.col.added
+        self.assertEqual(added["documents"], ["alpha beta", "gamma delta"])
+        self.assertEqual(added["embeddings"], [[0.0], [1.0]])
+        self.assertEqual(added["ids"], ["paper.pdf-0", "paper.pdf-1"])
+        self.assertEqual(message, "ingested 2 chunks from paper.pdf")
+
+    def test_ingest_respects_chunk_size(self):
+        FakePdfReader.pages_text = ["aaaa\n\nbbbb\n\ncccc"]
+        message = rag.ingest("paper.pdf", chunk_size=6)
+        self.assertEqual(rag.col.added["documents"], ["aaaa", "bbbb", "cccc"])
+        self.assertEqual(rag.col.added["ids"], ["paper.pdf-0", "paper.pdf-1", "paper.pdf-2"])
+        self.assertEqual(message, "ingested 3 chunks from paper.pdf")
 
 
 class TestChunk(unittest.TestCase):
