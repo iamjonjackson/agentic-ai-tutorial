@@ -2,7 +2,7 @@
 
 Build a local, tool-using AI agent from scratch and **see it work at every step**: a chat loop, an agent loop with structured tool calls, filesystem tools behind a path jail, grep-style search, a permission layer, and project memory — all running against a local Ollama model, no API key.
 
-The tutorial is a sequence of **7 steps (0–6), each one a commit**. For every step: create the files exactly as shown (each code block is the complete file, ready to copy-paste), run the tests, then run the "see it work" commands and check the output matches. Stuck? Each step links to its commit so you can inspect the exact code.
+The tutorial is a sequence of **7 steps (0–6), each one a commit**. For every step: create the files exactly as shown (each code block is the complete file, ready to copy-paste), run the tests, then run the "see it work" commands and check the output matches. Stuck? Each step links to its commit — open it to compare against your code or grab the exact file.
 
 ## How to use this guide
 
@@ -13,25 +13,25 @@ The tutorial is a sequence of **7 steps (0–6), each one a commit**. For every 
   ```
 
   All commands below run from that folder. (This repo on GitHub exists only so you can read this guide and use the commit links as a reference.)
-- For each step: create the files, run `python -m unittest discover -s tests`, then try the "see it work" commands. Optionally `git init` in your own folder and commit after each step to mirror the reference history.
+- For each step: create the files, run the tests, then run the "see it work" commands. Optionally `git init` in your own folder and commit after each step to mirror the reference history — each step ends with the exact commit command.
 
 ## Tutorial map
 
 | Step | What you build | Commit |
 | --- | --- | --- |
-| 0 | Project scaffold + dependencies | [52b0a14](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/52b0a1482c6573d8a48a9024b6e0cf0c4b834271) |
-| 1 | Multi-turn chat loop against local Ollama | [54f9990](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/54f999097660ee4b4b7921901fa9c8c6f7d9655f) |
-| 2 | Agent loop with structured tool-call dispatch | [3dd86ca](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/3dd86caaf40ecaf186346565f4d94d58a431c73a) |
-| 3 | Filesystem tools with a path jail | [181cd24](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/181cd24ba60b60e5fc02b6af22417cebdeff4b54) |
-| 4 | Grep-style `search_files` tool with capped results | [b888ece](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/b888ece88572b604595c338e89c532f48ccb8efc) |
-| 5 | Structural policy layer (deny/ask/allow) | [e7a7297](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/e7a7297658ea271d566e236268f5774b3af73bc9) |
-| 6 | Project memory via `AGENT.md` | [40e14d4](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/40e14d40574e92e02fe531571ae6a7251cdd433f) |
+| 0 | Project scaffold + dependencies | [8d507a7](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/8d507a7d9408b0a311cbb7edc784b42b86ea39be) |
+| 1 | Multi-turn chat loop against local Ollama | [ea18fa3](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/ea18fa38572b61af74a287613d74852f79ac961b) |
+| 2 | Agent loop with structured tool-call dispatch | [ae399e9](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/ae399e933dfad55d0e2f11014cf3f465916085bd) |
+| 3 | Filesystem tools with a path jail | [a477285](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/a477285f44c8319084a9f3cc99862b966f109530) |
+| 4 | Grep-style `search_files` tool with capped results | [30f3a2e](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/30f3a2e16bb77125433d3a5400d30e633379111f) |
+| 5 | Structural policy layer (deny/ask/allow) | [01b7b35](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/01b7b35376fd38a442cdc0fbb2feafa94426b314) |
+| 6 | Project memory via `AGENT.md` | [6b24c4a](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/6b24c4a0c5a60f280e85559166c8960bb00d4162) |
 
 ## Setup (do this once, before step 0)
 
-> **Already did tutorial 01 (RAG)?** You already have Ollama installed and running and a model pulled — skip straight to step 1 of this setup: just pull the small chat model with `ollama pull qwen2.5:0.5b` and continue at step 0 below.
+> **Already did tutorial 01 (RAG)?** You already have Python, a virtual environment, Ollama installed and running, and a model pulled — skip straight to step 0 below and just make sure the chat model is available: `ollama pull qwen2.5:0.5b`.
 
-1. **Python 3.10+** — check with `python3 --version`.
+1. **Install python3 3.10+** if you don't have it yet — download it from [python.org/downloads](https://www.python.org/downloads/) — then check with `python3 --version`.
 2. **Install Ollama** from [ollama.com](https://ollama.com) (macOS / Windows / Linux). Ollama runs the model locally — no API key needed.
 3. **Start Ollama and pull the chat model** (tiny, runs on a laptop):
 
@@ -44,47 +44,58 @@ The tutorial is a sequence of **7 steps (0–6), each one a commit**. For every 
 
    ```bash
    ollama list
-   python -c "import json, urllib.request; print([m['name'] for m in json.load(urllib.request.urlopen('http://localhost:11434/api/tags'))['models']])"
+   python3 -c "import json, urllib.request; print([m['name'] for m in json.load(urllib.request.urlopen('http://localhost:11434/api/tags'))['models']])"
    ```
 
    Both should show `qwen2.5:0.5b`.
 
-Note: the unit tests stub the model client, so `python -m unittest discover -s tests` always runs. The "see it work" commands from step 1 onward need Ollama running.
+Note: the unit tests stub the model client, so `python3 -m unittest discover -s tests` always runs. The "see it work" commands from step 1 onward need Ollama running.
 
 ---
 
-## Step 0 — Scaffold ([52b0a14](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/52b0a1482c6573d8a48a9024b6e0cf0c4b834271))
+## Step 0 — Scaffold ([8d507a7](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/8d507a7d9408b0a311cbb7edc784b42b86ea39be))
 
 **Goal:** a project folder with the one Python dependency (`openai`, used to talk to Ollama's OpenAI-compatible endpoint).
 
-`requirements.txt`:
+`requirements.txt` — the list of Python packages this project needs:
 
 ```text
 openai
 ```
 
+Install the dependencies right after creating it. First create a local virtual environment so the packages are installed inside your project folder (`.venv/`) instead of your global Python:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate        # macOS/Linux — Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+All later `python3` and `pip` commands assume this environment is activated. **Tip:** if `pip` is not recognised, run `python3 -m pip install -r requirements.txt` instead — it invokes pip through python3 directly, so it works even when the `pip` command is not on your PATH.
+
 **See it work:**
 
 ```bash
-pip install -r requirements.txt
-python -c "import openai; print('deps ok')"
+python3 -c "import openai; print('deps ok')"
 ```
 
 Expected: `deps ok`.
+**If using git:** commit your changes so far (`git add -A && git commit -m "step 0"`).
+
 
 ---
 
-## Step 1 — Multi-turn chat loop ([54f9990](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/54f999097660ee4b4b7921901fa9c8c6f7d9655f))
+## Step 1 — Multi-turn chat loop ([ea18fa3](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/ea18fa38572b61af74a287613d74852f79ac961b))
 
 **Goal:** a plain multi-turn chat loop against the local model — the outer conversation loop every agent wraps. The whole message list stays in memory, so the model remembers earlier turns.
 
-`agent/__init__.py` — an empty file:
+`agent/__init__.py` — an empty file, which makes `agent` a Python package:
 
 ```bash
 mkdir -p agent tests && touch agent/__init__.py
 ```
 
-`agent/main.py`:
+`agent/main.py` — creates an OpenAI-compatible client pointed at Ollama (`OLLAMA_BASE_URL`, default `http://localhost:11434/v1`; `OLLAMA_MODEL`, default `qwen2.5:0.5b`), then runs a REPL: read a line of input, append it to the message list, call the model, print the reply, repeat until `exit`:
 
 ```python
 import os
@@ -123,7 +134,7 @@ if __name__ == "__main__":
     main()
 ```
 
-`tests/test_agent.py`:
+`tests/test_agent.py` — automated checks that run with `python3 -m unittest discover -s tests` (the Ollama client is stubbed, so no Ollama needed): one test that a reply is appended to the message list, one that a two-turn conversation carries memory and exits on `exit`:
 
 ```python
 import sys
@@ -178,7 +189,7 @@ if __name__ == "__main__":
 **Run the tests:**
 
 ```bash
-python -m unittest discover -s tests
+python3 -m unittest discover -s tests
 ```
 
 Expected: `Ran 2 tests ... OK`.
@@ -186,18 +197,20 @@ Expected: `Ran 2 tests ... OK`.
 **See it work** (Ollama running):
 
 ```bash
-python -m agent.main
+python3 -m agent.main
 ```
 
 Then hold a two-turn conversation — type `my name is Ada`, then `what is my name?` — the agent must answer from memory of the earlier turn. Type `exit` to quit.
+**If using git:** commit your changes so far (`git add -A && git commit -m "step 1"`).
+
 
 ---
 
-## Step 2 — Agent loop with structured tool calls ([3dd86ca](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/3dd86caaf40ecaf186346565f4d94d58a431c73a))
+## Step 2 — Agent loop with structured tool calls ([ae399e9](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/ae399e933dfad55d0e2f11014cf3f465916085bd))
 
 **Goal:** wrap the model call in `run_agent(messages, max_turns=25)`: the model may emit structured tool calls (name + JSON args — never shell strings), the harness dispatches them and feeds results back as tool messages, and the loop ends when the model answers in plain text. `dispatch` is still a stub.
 
-Replace `agent/main.py` with:
+Replace `agent/main.py` with (new: `TOOLS` list, `run_agent` loop, and a `dispatch` stub; the REPL now calls `run_agent` instead of a single completion):
 
 ```python
 import os
@@ -248,7 +261,7 @@ if __name__ == "__main__":
     main()
 ```
 
-Replace `tests/test_agent.py` with:
+Replace `tests/test_agent.py` with (new: a `TestRunAgent` class — plain answer exits after one model call, a tool call goes through the dispatch stub and loops, and `max_turns` caps the loop):
 
 ```python
 import sys
@@ -333,20 +346,22 @@ if __name__ == "__main__":
 **Run the tests:**
 
 ```bash
-python -m unittest discover -s tests
+python3 -m unittest discover -s tests
 ```
 
-Expected: `Ran 4 tests ... OK` (plain answer, stub dispatch, max-turns cap).
+Expected: `Ran 4 tests ... OK`.
 
-**See it work:** `python -m agent.main`, ask any plain question — with no tools registered the loop exits after one model call.
+**See it work:** `python3 -m agent.main`, ask any plain question — with no tools registered the loop exits after one model call.
+**If using git:** commit your changes so far (`git add -A && git commit -m "step 2"`).
+
 
 ---
 
-## Step 3 — Filesystem tools with a path jail ([181cd24](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/181cd24ba60b60e5fc02b6af22417cebdeff4b54))
+## Step 3 — Filesystem tools with a path jail ([a477285](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/a477285f44c8319084a9f3cc99862b966f109530))
 
-**Goal:** real structured tools — `list_dir`, `read_file` (8000-byte cap with `offset`), `write_file`, `cd`, `mkdir` — every path resolved and **jailed** under the directory the agent started in. `dispatch` executes tools, returns errors as tool-result strings (never raises), and appends a per-result reminder.
+**Goal:** real structured tools — `list_dir`, `read_file` (8000-byte cap with `offset`), `write_file`, `cd`, `mkdir` — every path resolved and **jailed** under the directory the agent started in (`JAIL_ROOT`). `dispatch` executes tools, returns errors as tool-result strings (never raises), and appends a per-result reminder.
 
-Create `agent/tools_fs.py`:
+Create `agent/tools_fs.py` — the five tool functions, their JSON-schema `TOOLS` entries (descriptions are how the model decides which tool to call), `TOOL_IMPLS`, `TOOL_REMINDER`, the `_resolve` jail check, and the real `dispatch`:
 
 ```python
 import json
@@ -519,7 +534,7 @@ def dispatch(call):
     return f"{result}\n\n{TOOL_REMINDER}"
 ```
 
-Replace `agent/main.py` with:
+Replace `agent/main.py` with (new: `TOOLS = tools_fs.TOOLS` and `dispatch = tools_fs.dispatch` replace the empty list and stub):
 
 ```python
 import os
@@ -570,7 +585,7 @@ if __name__ == "__main__":
     main()
 ```
 
-Replace `tests/test_agent.py` with:
+Replace `tests/test_agent.py` with (new: a `TestFsTools` class — write/read roundtrip, jail blocks paths outside the root, read truncation with offset, `cd`, and dispatch behaviour):
 
 ```python
 import json
@@ -714,7 +729,7 @@ if __name__ == "__main__":
 **Run the tests:**
 
 ```bash
-python -m unittest discover -s tests
+python3 -m unittest discover -s tests
 ```
 
 Expected: `Ran 10 tests ... OK`.
@@ -722,18 +737,20 @@ Expected: `Ran 10 tests ... OK`.
 **See it work:**
 
 ```bash
-python -m agent.main
+python3 -m agent.main
 ```
 
 Ask: `list the files here` → `create a folder called test-dir and put hello.txt in it saying hi` → `what does test-dir/hello.txt say?` Then ask it to read `/etc/passwd` — the jail must refuse with a `path outside jail` tool result, and the agent should react to that.
+**If using git:** commit your changes so far (`git add -A && git commit -m "step 3"`).
+
 
 ---
 
-## Step 4 — Grep-style search ([b888ece](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/b888ece88572b604595c338e89c532f48ccb8efc))
+## Step 4 — Grep-style search ([30f3a2e](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/30f3a2e16bb77125433d3a5400d30e633379111f))
 
 **Goal:** a `search_files(pattern, path, max_results)` tool: recursive regex search returning `path:line:text` matches, capped, with a truncation notice telling the model to narrow and re-search. Hidden directories and unreadable files are skipped.
 
-Replace `agent/tools_fs.py` with:
+Replace `agent/tools_fs.py` with (new: `search_files` plus its `TOOL_IMPLS`/`TOOLS` entries — everything else is unchanged):
 
 ```python
 import json
@@ -951,7 +968,7 @@ def dispatch(call):
     return f"{result}\n\n{TOOL_REMINDER}"
 ```
 
-Replace `tests/test_agent.py` with:
+Replace `tests/test_agent.py` with (new: a `TestSearchFiles` class — nested matches, no-match message, result cap with truncation notice, hidden directories skipped):
 
 ```python
 import json
@@ -1127,20 +1144,22 @@ if __name__ == "__main__":
 **Run the tests:**
 
 ```bash
-python -m unittest discover -s tests
+python3 -m unittest discover -s tests
 ```
 
 Expected: `Ran 14 tests ... OK`.
 
 **See it work:** put a file containing the word `TODO` in a subfolder, then ask the agent `where in this project is the word TODO mentioned?` — watch it search, pick a hit, and read the file.
+**If using git:** commit your changes so far (`git add -A && git commit -m "step 4"`).
+
 
 ---
 
-## Step 5 — Permission layer ([e7a7297](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/e7a7297658ea271d566e236268f5774b3af73bc9))
+## Step 5 — Permission layer ([01b7b35](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/01b7b35376fd38a442cdc0fbb2feafa94426b314))
 
 **Goal:** guardrails as a **structural** layer between the model and execution — never prompt text. `policy_check(name, args)` returns `allow`/`ask`/`deny` from DENY/ASK sets; `dispatch` enforces it before executing. `write_file` asks by default.
 
-Create `agent/policy.py`:
+Create `agent/policy.py` — the DENY/ASK sets and `policy_check`:
 
 ```python
 DENY = set()
@@ -1156,7 +1175,7 @@ def policy_check(name, args):
     return "allow"
 ```
 
-Replace `agent/tools_fs.py` with:
+Replace `agent/tools_fs.py` with (new: `dispatch` now calls `policy.policy_check` first — `deny` returns a refusal string, `ask` prompts the human and aborts on anything but `y`):
 
 ```python
 import json
@@ -1386,7 +1405,7 @@ def dispatch(call):
     return f"{result}\n\n{TOOL_REMINDER}"
 ```
 
-Replace `tests/test_agent.py` with:
+Replace `tests/test_agent.py` with (new: a `TestPolicy` class covering allow/ask/deny, approval prompting, and denial without executing):
 
 ```python
 import json
@@ -1613,20 +1632,22 @@ if __name__ == "__main__":
 **Run the tests:**
 
 ```bash
-python -m unittest discover -s tests
+python3 -m unittest discover -s tests
 ```
 
 Expected: `Ran 18 tests ... OK`.
 
 **See it work:** ask the agent `write a file called notes.md with anything` — the `[approval] write_file(...) — allow? [y/N]` prompt must appear. Answer `n` and confirm the agent is told the call was denied; answer `y` on a retry and the file is written.
+**If using git:** commit your changes so far (`git add -A && git commit -m "step 5"`).
+
 
 ---
 
-## Step 6 — Project memory ([40e14d4](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/40e14d40574e92e02fe531571ae6a7251cdd433f))
+## Step 6 — Project memory ([6b24c4a](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/6b24c4a0c5a60f280e85559166c8960bb00d4162))
 
 **Goal:** an `AGENT.md` file in the working directory, loaded once at session start and injected as the first user message — the CLAUDE.md/AGENTS.md pattern of per-project memory the user writes.
 
-Create `AGENT.md`:
+Create `AGENT.md` — sample project rules the agent will follow:
 
 ```text
 # Project memory
@@ -1634,7 +1655,7 @@ Create `AGENT.md`:
 Always reply in one sentence. Prefer mkdir -p semantics. Never delete files.
 ```
 
-Replace `agent/main.py` with:
+Replace `agent/main.py` with (new: `load_project_memory(cwd)` reads `AGENT.md` (then `CLAUDE.md`), capped at 4000 chars, and `main()` injects it as the first user message):
 
 ```python
 import os
@@ -1697,7 +1718,7 @@ if __name__ == "__main__":
     main()
 ```
 
-Replace `tests/test_agent.py` with:
+Replace `tests/test_agent.py` with (new: a `TestProjectMemory` class — loads AGENT.md, caps at 4000 chars, returns empty without a file, and injects memory into the first model call):
 
 ```python
 import json
@@ -1961,18 +1982,20 @@ if __name__ == "__main__":
 **Run the tests:**
 
 ```bash
-python -m unittest discover -s tests
+python3 -m unittest discover -s tests
 ```
 
 Expected: `Ran 22 tests ... OK`.
 
-**See it work:** `python -m agent.main` — with the sample `AGENT.md` present, every answer should be one sentence. Delete `AGENT.md` and confirm the behaviour reverts.
+**See it work:** `python3 -m agent.main` — with the sample `AGENT.md` present, every answer should be one sentence. Delete `AGENT.md` and confirm the behaviour reverts.
+**If using git:** commit your changes so far (`git add -A && git commit -m "step 6"`).
+
 
 ---
 
 ## Wrap-up
 
-You now have a local agent with tools, a sandbox-ish path jail, human approval for writes, and project memory. Natural next steps (later tutorials): wire in the RAG `search_docs` tool from tutorial 01, add more tools, streaming, and evaluation.
+You now have a local agent with tools, a path jail, human approval for writes, and project memory. Natural next steps (later tutorials): wire in the RAG `search_docs` tool from tutorial 01, add more tools, streaming, and evaluation.
 
 ## Production parallels
 
