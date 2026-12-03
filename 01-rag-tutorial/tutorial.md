@@ -27,31 +27,25 @@ Build RAG from scratch and **see it work at every step**: ingest a PDF, split it
 
 ## Setup (do this once, before step 1)
 
-1. **Python 3.10+** — check with `python3 --version`.
-2. **Python dependencies** — you create `requirements.txt` in step 1; install the dependencies right after creating it:
-
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Install Ollama** from [ollama.com](https://ollama.com) (macOS / Windows / Linux). Ollama runs the embedding model locally — no API key needed.
-4. **Start Ollama and pull the embedding model:**
+1. **python3 3.10+** — check with `python3 --version`.
+2. **Install Ollama** from [ollama.com](https://ollama.com) (macOS / Windows / Linux). Ollama runs the embedding model locally — no API key needed.
+3. **Start Ollama and pull the embedding model:**
 
    ```bash
    ollama serve          # or just open the Ollama app; it runs in the background
    ollama pull nomic-embed-text
    ```
 
-5. **Verify Ollama is up and the model is available** (both talk only to your local machine):
+4. **Verify Ollama is up and the model is available** (both talk only to your local machine):
 
    ```bash
    ollama list
-   python -c "import json, urllib.request; print([m['name'] for m in json.load(urllib.request.urlopen('http://localhost:11434/api/tags'))['models']])"
+   python3 -c "import json, urllib.request; print([m['name'] for m in json.load(urllib.request.urlopen('http://localhost:11434/api/tags'))['models']])"
    ```
 
    Both should show `nomic-embed-text`.
 
-Note: the unit tests stub out Ollama, ChromaDB, and pypdf, so `python -m unittest discover -s tests` always runs. The "see it work" commands from step 2 onward need Ollama running.
+Note: the unit tests stub out Ollama, ChromaDB, and pypdf, so `python3 -m unittest discover -s tests` always runs. The "see it work" commands from step 2 onward need Ollama running.
 
 ---
 
@@ -68,6 +62,12 @@ openai
 pypdf
 chromadb
 ```
+
+Install the dependencies right after creating it:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
 
 `agent/__init__.py` — an empty file:
 
@@ -131,7 +131,7 @@ if __name__ == "__main__":
 **Run the tests:**
 
 ```bash
-python -m unittest discover -s tests
+python3 -m unittest discover -s tests
 ```
 
 Expected: `Ran 4 tests ... OK`.
@@ -139,7 +139,7 @@ Expected: `Ran 4 tests ... OK`.
 **See it work** — chunk a small text and watch it split at the blank lines:
 
 ```bash
-python -c "from agent.rag import _chunk; print(_chunk('aaaa\n\nbbbb\n\ncccc', chunk_size=11))"
+python3 -c "from agent.rag import _chunk; print(_chunk('aaaa\n\nbbbb\n\ncccc', chunk_size=11))"
 ```
 
 Expected: `['aaaa', 'bbbb', 'cccc']`.
@@ -246,7 +246,7 @@ if __name__ == "__main__":
 **Run the tests:**
 
 ```bash
-python -m unittest discover -s tests
+python3 -m unittest discover -s tests
 ```
 
 Expected: `Ran 6 tests ... OK`.
@@ -254,7 +254,7 @@ Expected: `Ran 6 tests ... OK`.
 **See it work** — generate an actual embedding (Ollama must be running) and inspect the vector:
 
 ```bash
-python -c "from agent.rag import _embed; v = _embed(['RAG grounds answers in documents'])[0]; print('dim:', len(v)); print([round(x, 4) for x in v[:5]])"
+python3 -c "from agent.rag import _embed; v = _embed(['RAG grounds answers in documents'])[0]; print('dim:', len(v)); print([round(x, 4) for x in v[:5]])"
 ```
 
 Expected: `dim: 768` followed by 5 floats (e.g. `[0.0123, -0.0456, ...]`) — a real 768-dimensional vector from `nomic-embed-text`.
@@ -444,7 +444,7 @@ if __name__ == "__main__":
 **Run the tests:**
 
 ```bash
-python -m unittest discover -s tests
+python3 -m unittest discover -s tests
 ```
 
 Expected: `Ran 8 tests ... OK`.
@@ -459,7 +459,7 @@ mkdir -p data
 Then ingest:
 
 ```bash
-python -m agent.rag data/sample.pdf 400
+python3 -m agent.rag data/sample.pdf 400
 ```
 
 Expected: `ingested 5 chunks from data/sample.pdf` (one chunk per paragraph). The `.rag/` directory now exists on disk — that is the persisted vector store.
@@ -467,7 +467,7 @@ Expected: `ingested 5 chunks from data/sample.pdf` (one chunk per paragraph). Th
 **Verify the embeddings were really stored:**
 
 ```bash
-python -c "from agent.rag import col; print('chunks stored:', col.count()); r = col.get(limit=1, include=['documents', 'embeddings']); print('embedding dim:', len(r['embeddings'][0])); print(r['documents'][0][:80])"
+python3 -c "from agent.rag import col; print('chunks stored:', col.count()); r = col.get(limit=1, include=['documents', 'embeddings']); print('embedding dim:', len(r['embeddings'][0])); print(r['documents'][0][:80])"
 ```
 
 Expected: `chunks stored: 5`, then `embedding dim: 768`, then the start of the first paragraph.
@@ -715,7 +715,7 @@ if __name__ == "__main__":
 **Run the tests:**
 
 ```bash
-python -m unittest discover -s tests
+python3 -m unittest discover -s tests
 ```
 
 Expected: `Ran 11 tests ... OK`.
@@ -723,7 +723,7 @@ Expected: `Ran 11 tests ... OK`.
 **See it work** — ask a question whose answer is in the ingested PDF (from step 3):
 
 ```bash
-python -c "from agent.rag import search_docs; print(search_docs('how many dimensions does nomic-embed-text produce?'))"
+python3 -c "from agent.rag import search_docs; print(search_docs('how many dimensions does nomic-embed-text produce?'))"
 ```
 
 Expected: the top passages, led by the paragraph beginning "Embeddings are dense vector representations of text..." which states the 768-dimensional detail.
@@ -828,7 +828,7 @@ RAG_TOOL_IMPLS = {
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     if not argv:
-        print("usage: python -m agent.rag <pdf> [chunk_size]")
+        print("usage: python3 -m agent.rag <pdf> [chunk_size]")
         sys.exit(1)
     pdf = argv[0]
     size = int(argv[1]) if len(argv) > 1 else 1000
@@ -1000,7 +1000,7 @@ if __name__ == "__main__":
 **Run the tests:**
 
 ```bash
-python -m unittest discover -s tests
+python3 -m unittest discover -s tests
 ```
 
 Expected: `Ran 13 tests ... OK`.
@@ -1008,8 +1008,8 @@ Expected: `Ran 13 tests ... OK`.
 **See it work:**
 
 ```bash
-python -m agent.rag data/sample.pdf 400   # re-ingest: same chunks, same ids
-python -m agent.rag                        # no args -> usage message, exit code 1
+python3 -m agent.rag data/sample.pdf 400   # re-ingest: same chunks, same ids
+python3 -m agent.rag                        # no args -> usage message, exit code 1
 ```
 
 ---
@@ -1109,7 +1109,7 @@ RAG_TOOL_IMPLS = {
 }
 
 
-USAGE = "usage: python -m agent.rag <pdf> [chunk_size] | count | peek [n] | search <query> [k]"
+USAGE = "usage: python3 -m agent.rag <pdf> [chunk_size] | count | peek [n] | search <query> [k]"
 
 
 def main(argv=None):
@@ -1128,7 +1128,7 @@ def main(argv=None):
             print(doc[:200])
     elif cmd == "search":
         if len(argv) < 2:
-            print("usage: python -m agent.rag search <query> [k]")
+            print("usage: python3 -m agent.rag search <query> [k]")
             sys.exit(1)
         k = int(argv[2]) if len(argv) > 2 else 3
         print(search(argv[1], k=k))
@@ -1353,7 +1353,7 @@ if __name__ == "__main__":
 **Run the tests:**
 
 ```bash
-python -m unittest discover -s tests
+python3 -m unittest discover -s tests
 ```
 
 Expected: `Ran 17 tests ... OK`.
@@ -1361,9 +1361,9 @@ Expected: `Ran 17 tests ... OK`.
 **See it work** — inspect the store and run retrieval entirely from the CLI:
 
 ```bash
-python -m agent.rag count
-python -m agent.rag peek 2
-python -m agent.rag search "what makes an agent different from a fixed pipeline?" 1
+python3 -m agent.rag count
+python3 -m agent.rag peek 2
+python3 -m agent.rag search "what makes an agent different from a fixed pipeline?" 1
 ```
 
 Expected: `count` prints the number of stored chunks; `peek 2` prints the first two chunks each with `embedding dim 768`; `search ... 1` prints the single most relevant passage — the paragraph about agents looping and calling tools.
@@ -1375,10 +1375,10 @@ Expected: `count` prints the number of stored chunks; `peek 2` prints the first 
 Re-ingest with different chunk sizes and watch retrieval change:
 
 ```bash
-python -m agent.rag data/sample.pdf 100
-python -m agent.rag search "what happens when a chunk boundary splits a fact?" 2
-python -m agent.rag data/sample.pdf 2000
-python -m agent.rag search "what happens when a chunk boundary splits a fact?" 2
+python3 -m agent.rag data/sample.pdf 100
+python3 -m agent.rag search "what happens when a chunk boundary splits a fact?" 2
+python3 -m agent.rag data/sample.pdf 2000
+python3 -m agent.rag search "what happens when a chunk boundary splits a fact?" 2
 ```
 
 With tiny chunks the answer is precise but may miss context; with one giant chunk everything is retrieved but noisy. Then ask a question whose answer spans a paragraph boundary and watch retrieval miss it — this motivates adding **chunk overlap**, a good next exercise.
