@@ -20,10 +20,10 @@ Build RAG from scratch and **see it work at every step**: ingest a PDF, split it
 | --- | --- | --- |
 | 1 | Project scaffold + delimiter-aware chunking | [c2f36c7](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/c2f36c72ca3854c83053e2e7f66168e73ae6d4e3) |
 | 2 | Ollama embedding client (real embeddings) | [e86efcd](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/e86efcde944c63dc82e16d5ee1f116d0af52a7ed) |
-| 3 | Ingest a PDF into ChromaDB (embeddings generated and stored) | [ce07665](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/ce076657fcc331a84e0fee1e963727225597152d) |
-| 4 | Semantic search + `search_docs` tool registration | [5d8eaed](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/5d8eaedc17f32bcb85cd0b04d318a23eae7dfe6e) |
-| 5 | CLI entrypoint for ingestion | [c8f7135](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/c8f7135b4bc1fca9b61ceecb62ed8a1bec794c7e) |
-| 6 | CLI commands to inspect and query the store (`count`, `peek`, `search`) | [f5b1eea](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/f5b1eea067fea98ecd7424824a30c8e5c826317d) |
+| 3 | Ingest a PDF into ChromaDB (embeddings generated and stored) | [ce07665](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/dc438d6e4ad2d82955e1542b2e7e7d35ef71d52f) |
+| 4 | Semantic search + `search_docs` tool registration | [5d8eaed](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/d7e1301058360a09feab8d903491f42a223569ed) |
+| 5 | CLI entrypoint for ingestion | [c8f7135](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/d8c26caa2d560fb54a73a1774e2a4a0888aa541c) |
+| 6 | CLI commands to inspect and query the store (`count`, `peek`, `search`) | [f5b1eea](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/c10f88fbc78b37394b63c09fa4da4f05564012de) |
 
 ## Setup (do this once, before step 1)
 
@@ -269,7 +269,7 @@ Expected: `dim: 768` followed by 5 floats (e.g. `[0.0123, -0.0456, ...]`) — a 
 
 ---
 
-## Step 3 — Ingest a PDF: generate and store embeddings ([ce07665](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/ce076657fcc331a84e0fee1e963727225597152d))
+## Step 3 — Ingest a PDF: generate and store embeddings ([ce07665](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/dc438d6e4ad2d82955e1542b2e7e7d35ef71d52f))
 
 **Goal:** a persistent ChromaDB collection (stored under `.rag/`) and `ingest(pdf_path)`, which extracts PDF text with pypdf, chunks it, embeds every chunk in one batch, and stores chunks + embeddings + stable ids. This step ships `data/sample.pdf`, a 5-paragraph sample document.
 
@@ -488,7 +488,7 @@ Expected: `chunks stored: 5`, then `embedding dim: 768`, then the start of the f
 
 ---
 
-## Step 4 — Semantic search and the `search_docs` tool ([5d8eaed](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/5d8eaedc17f32bcb85cd0b04d318a23eae7dfe6e))
+## Step 4 — Semantic search and the `search_docs` tool ([5d8eaed](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/d7e1301058360a09feab8d903491f42a223569ed))
 
 **Goal:** `search(query, k=3)` — embed the query, run a nearest-neighbor query against the collection, and join the top-k passages. Also register `search_docs` in `RAG_TOOLS`/`RAG_TOOL_IMPLS` so an agent loop can later call retrieval as just another tool.
 
@@ -746,7 +746,7 @@ Expected: the top passages, led by the paragraph beginning "Embeddings are dense
 
 ---
 
-## Step 5 — CLI entrypoint for ingestion ([c8f7135](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/c8f7135b4bc1fca9b61ceecb62ed8a1bec794c7e))
+## Step 5 — CLI entrypoint for ingestion ([c8f7135](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/d8c26caa2d560fb54a73a1774e2a4a0888aa541c))
 
 **Goal:** ingest any PDF from the command line without editing code — step 3 hard-coded the sample PDF, here a `main()` parses `<pdf> [chunk_size]` arguments and is covered by tests.
 
@@ -1032,7 +1032,7 @@ python3 -m agent.rag                        # no args -> usage message, exit cod
 
 ---
 
-## Step 6 — CLI commands to inspect and query the store ([f5b1eea](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/f5b1eea067fea98ecd7424824a30c8e5c826317d))
+## Step 6 — CLI commands to inspect and query the store ([f5b1eea](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/c10f88fbc78b37394b63c09fa4da4f05564012de))
 
 **Goal:** make progress visible from the command line: `count`, `peek`, and `search` subcommands alongside ingestion.
 
