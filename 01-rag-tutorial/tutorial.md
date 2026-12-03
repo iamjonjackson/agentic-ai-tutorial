@@ -1392,11 +1392,12 @@ Expected: `count` prints the number of stored chunks; `peek 2` prints the first 
 
 ## Wrap-up exercise
 
-Re-ingest with different chunk sizes and watch retrieval change:
+Re-ingest with different chunk sizes and watch retrieval change. The vector store persists in `.rag/`, and chunk ids are derived from the file path — so delete the old embeddings store before re-ingesting with a new chunk size, or the new chunks collide with the old ones:
 
 ```bash
 python3 -m agent.rag data/sample.pdf 100
 python3 -m agent.rag search "what happens when a chunk boundary splits a fact?" 2
+rm -rf .rag    # delete the old embeddings store before re-ingesting
 python3 -m agent.rag data/sample.pdf 2000
 python3 -m agent.rag search "what happens when a chunk boundary splits a fact?" 2
 ```
