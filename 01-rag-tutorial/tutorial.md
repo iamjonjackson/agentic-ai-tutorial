@@ -148,6 +148,8 @@ python3 -c "from agent.rag import _chunk; print(_chunk('aaaa\n\nbbbb\n\ncccc', c
 
 Expected: `['aaaa', 'bbbb', 'cccc']`.
 
+**If using git:** commit your changes so far (`git add -A && git commit -m "step 1"`).
+
 ---
 
 ## Step 2 — Generate real embeddings with Ollama ([e86efcd](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/e86efcde944c63dc82e16d5ee1f116d0af52a7ed))
@@ -262,6 +264,8 @@ python3 -c "from agent.rag import _embed; v = _embed(['RAG grounds answers in do
 ```
 
 Expected: `dim: 768` followed by 5 floats (e.g. `[0.0123, -0.0456, ...]`) — a real 768-dimensional vector from `nomic-embed-text`.
+
+**If using git:** commit your changes so far (`git add -A && git commit -m "step 2"`).
 
 ---
 
@@ -475,6 +479,8 @@ python3 -c "from agent.rag import col; print('chunks stored:', col.count()); r =
 ```
 
 Expected: `chunks stored: 5`, then `embedding dim: 768`, then the start of the first paragraph.
+
+**If using git:** commit your changes so far (`git add -A && git commit -m "step 3"`).
 
 ---
 
@@ -731,6 +737,8 @@ python3 -c "from agent.rag import search_docs; print(search_docs('how many dimen
 ```
 
 Expected: the top passages, led by the paragraph beginning "Embeddings are dense vector representations of text..." which states the 768-dimensional detail.
+
+**If using git:** commit your changes so far (`git add -A && git commit -m "step 4"`).
 
 ---
 
@@ -1015,6 +1023,8 @@ Expected: `Ran 13 tests ... OK`.
 python3 -m agent.rag data/sample.pdf 400   # re-ingest: same chunks, same ids
 python3 -m agent.rag                        # no args -> usage message, exit code 1
 ```
+
+**If using git:** commit your changes so far (`git add -A && git commit -m "step 5"`).
 
 ---
 
@@ -1371,6 +1381,8 @@ python3 -m agent.rag search "what makes an agent different from a fixed pipeline
 ```
 
 Expected: `count` prints the number of stored chunks; `peek 2` prints the first two chunks each with `embedding dim 768`; `search ... 1` prints the single most relevant passage — the paragraph about agents looping and calling tools.
+
+**If using git:** commit your changes so far (`git add -A && git commit -m "step 6"`).
 
 ---
 
