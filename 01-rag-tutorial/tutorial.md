@@ -27,7 +27,7 @@ Build RAG from scratch and **see it work at every step**: ingest a PDF, split it
 
 ## Setup (do this once, before step 1)
 
-1. **python3 3.10+** — check with `python3 --version`.
+1. **Install python3 3.10+** if you don't have it yet — download it from [python.org/downloads](https://www.python.org/downloads/) — then check with `python3 --version`.
 2. **Install Ollama** from [ollama.com](https://ollama.com) (macOS / Windows / Linux). Ollama runs the embedding model locally — no API key needed.
 3. **Start Ollama and pull the embedding model:**
 
@@ -63,11 +63,15 @@ pypdf
 chromadb
 ```
 
-Install the dependencies right after creating it:
+Install the dependencies right after creating it. First create a local virtual environment so the packages are installed inside your project folder (`.venv/`) instead of your global Python:
 
    ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate        # macOS/Linux — Windows: .venv\Scripts\activate
    pip install -r requirements.txt
    ```
+
+   All later `python3` and `pip` commands assume this environment is activated. **Tip:** if `pip` is not recognised, run `python3 -m pip install -r requirements.txt` instead — it invokes pip through python3 directly, so it works even when the `pip` command is not on your PATH.
 
 `agent/__init__.py` — an empty file:
 
@@ -75,7 +79,7 @@ Install the dependencies right after creating it:
 mkdir -p agent tests && touch agent/__init__.py
 ```
 
-`agent/rag.py`:
+`agent/rag.py` — defines `_chunk`, which splits text into windows of `chunk_size` characters (default 1000), cutting at the last blank line (`delimiter`, default `"\n\n"`) inside each window when possible so chunks break at paragraph boundaries instead of mid-sentence:
 
 ```python
 def _chunk(text, chunk_size=1000, delimiter="\n\n"):
@@ -95,7 +99,7 @@ def _chunk(text, chunk_size=1000, delimiter="\n\n"):
     return chunks
 ```
 
-`tests/test_rag.py`:
+`tests/test_rag.py` — automated checks for `_chunk` that run with `python3 -m unittest discover -s tests` (no Ollama or network needed), so you can verify the chunking logic is correct before building on it:
 
 ```python
 import unittest
@@ -150,7 +154,7 @@ Expected: `['aaaa', 'bbbb', 'cccc']`.
 
 **Goal:** an OpenAI-compatible client pointed at local Ollama and `_embed(texts)`, which turns texts into embedding vectors. The model is configurable via `OLLAMA_EMBED_MODEL` (default `nomic-embed-text`) — the same model must be used at ingest and query time, or retrieval returns garbage.
 
-Replace `agent/rag.py` with:
+Replace `agent/rag.py` with (new: an Ollama-backed `_embed` that turns texts into real 768-dimensional embedding vectors — the chunking code is unchanged):
 
 ```python
 import os
@@ -187,7 +191,7 @@ def _chunk(text, chunk_size=1000, delimiter="\n\n"):
     return chunks
 ```
 
-Replace `tests/test_rag.py` with (the new `TestEmbed` class stubs the client):
+Replace `tests/test_rag.py` with (new: a `TestEmbed` class that stubs the Ollama client, so the embedding tests still run without Ollama):
 
 ```python
 import sys
@@ -265,7 +269,7 @@ Expected: `dim: 768` followed by 5 floats (e.g. `[0.0123, -0.0456, ...]`) — a 
 
 **Goal:** a persistent ChromaDB collection (stored under `.rag/`) and `ingest(pdf_path)`, which extracts PDF text with pypdf, chunks it, embeds every chunk in one batch, and stores chunks + embeddings + stable ids. This step ships `data/sample.pdf`, a 5-paragraph sample document.
 
-Replace `agent/rag.py` with:
+Replace `agent/rag.py` with (new: `ingest(pdf_path)`, which extracts PDF text with pypdf, chunks it, embeds every chunk in one batch, and stores chunks + embeddings + stable ids in a persistent ChromaDB collection under `.rag/`):
 
 ```python
 import os
@@ -317,7 +321,7 @@ def ingest(pdf_path, chunk_size=1000, delimiter="\n\n"):
     return f"ingested {len(chunks)} chunks from {pdf_path}"
 ```
 
-Replace `tests/test_rag.py` with (fake `chromadb`/`pypdf` modules are injected before import, and `_embed` is stubbed):
+Replace `tests/test_rag.py` with (new: a `TestIngest` class; fake `chromadb`/`pypdf` modules are injected before import and `_embed` is stubbed, so ingestion is tested without a real PDF, database, or Ollama):
 
 ```python
 import sys
@@ -449,11 +453,11 @@ python3 -m unittest discover -s tests
 
 Expected: `Ran 8 tests ... OK`.
 
-**See it work** — ingest the sample PDF. This generates a real embedding for every chunk and stores them. First put the sample PDF in your project (from the reference repo, or use any PDF of your own):
+**See it work** — ingest the sample PDF. This generates a real embedding for every chunk and stores them. First put the sample PDF in your project — [download `data/sample.pdf`](https://github.com/iamjonjackson/agentic-ai-tutorial/blob/main/01-rag-tutorial/data/sample.pdf) from the reference repo, or use any PDF of your own:
 
 ```bash
 mkdir -p data
-# download https://raw.githubusercontent.com/iamjonjackson/agentic-ai-tutorial/main/01-rag-tutorial/data/sample.pdf into data/
+curl -L -o data/sample.pdf https://raw.githubusercontent.com/iamjonjackson/agentic-ai-tutorial/main/01-rag-tutorial/data/sample.pdf
 ```
 
 Then ingest:
@@ -478,7 +482,7 @@ Expected: `chunks stored: 5`, then `embedding dim: 768`, then the start of the f
 
 **Goal:** `search(query, k=3)` — embed the query, run a nearest-neighbor query against the collection, and join the top-k passages. Also register `search_docs` in `RAG_TOOLS`/`RAG_TOOL_IMPLS` so an agent loop can later call retrieval as just another tool.
 
-Replace `agent/rag.py` with:
+Replace `agent/rag.py` with (new: `search(query, k)`, which embeds the query, fetches the k nearest chunks from the collection, and joins them — plus `search_docs` registered in `RAG_TOOLS`/`RAG_TOOL_IMPLS`):
 
 ```python
 import os
@@ -568,7 +572,7 @@ RAG_TOOL_IMPLS = {
 }
 ```
 
-Replace `tests/test_rag.py` with:
+Replace `tests/test_rag.py` with (new: a `TestSearch` class that verifies search joins the top-k chunks and that `search_docs` is registered as a tool):
 
 ```python
 import sys
@@ -734,7 +738,7 @@ Expected: the top passages, led by the paragraph beginning "Embeddings are dense
 
 **Goal:** index a PDF without editing code. (Step 3 already used this command once the pieces existed; here the CLI becomes explicit and tested.)
 
-Replace `agent/rag.py` with:
+Replace `agent/rag.py` with (new: a `main()` entrypoint so you can ingest with `python3 -m agent.rag <pdf> [chunk_size]` instead of calling functions by hand):
 
 ```python
 import os
@@ -839,7 +843,7 @@ if __name__ == "__main__":
     main()
 ```
 
-Replace `tests/test_rag.py` with:
+Replace `tests/test_rag.py` with (new: a `TestCli` class that verifies the command-line arguments are passed to `ingest` correctly):
 
 ```python
 import sys
@@ -1018,7 +1022,7 @@ python3 -m agent.rag                        # no args -> usage message, exit cod
 
 **Goal:** make progress visible from the command line: `count`, `peek`, and `search` subcommands alongside ingestion.
 
-Replace `agent/rag.py` with:
+Replace `agent/rag.py` with (new: `count`, `peek`, and `search` subcommands in `main()` so you can inspect the store and query it entirely from the command line):
 
 ```python
 import os
@@ -1142,7 +1146,7 @@ if __name__ == "__main__":
     main()
 ```
 
-Replace `tests/test_rag.py` with:
+Replace `tests/test_rag.py` with (new: a `TestCliCommands` class covering the `count`, `peek`, and `search` subcommands):
 
 ```python
 import contextlib
