@@ -1406,8 +1406,5 @@ With tiny chunks the answer is precise but may miss context; with one giant chun
 
 ## Production parallels
 
-Retrieval as a tool the model chooses to call — identical to how production agents answer document questions without stuffing whole files into the context window. Real-world simplifications here: no chunk overlap, no metadata filters, no hybrid keyword+vector search, no re-ranking, no provenance.
+Retrieval as a tool the model chooses to call — identical to how production agents answer document questions without stuffing whole files into the context window. Real-world simplifications here: no chunk overlap, no metadata filters, no hybrid keyword+vector search, no re-ranking.
 
-## What's next
-
-Agentic tutorials (agent loops, tools, policy, memory) will be added to this repo as `tutorial/02-*.md` and matching commits on `main`, in the same step-per-commit manner.
