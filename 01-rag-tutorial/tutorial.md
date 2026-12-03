@@ -273,7 +273,7 @@ Expected: `dim: 768` followed by 5 floats (e.g. `[0.0123, -0.0456, ...]`) — a 
 
 **Goal:** a persistent ChromaDB collection (stored under `.rag/`) and `ingest(pdf_path)`, which extracts PDF text with pypdf, chunks it, embeds every chunk in one batch, and stores chunks + embeddings + stable ids. This step ships `data/sample.pdf`, a 5-paragraph sample document.
 
-Replace `agent/rag.py` with (new: `ingest(pdf_path)`, which extracts PDF text with pypdf, chunks it, embeds every chunk in one batch, and stores chunks + embeddings + stable ids in a persistent ChromaDB collection under `.rag/`, plus a minimal `if __name__ == "__main__":` block so the `python3 -m agent.rag` command below works from this step on):
+Replace `agent/rag.py` with (new: `ingest(pdf_path)`, which extracts PDF text with pypdf, chunks it, embeds every chunk in one batch, and stores chunks + embeddings + stable ids in a persistent ChromaDB collection under `.rag/`, plus a hard-coded `if __name__ == "__main__":` block that ingests `data/sample.pdf` when you run `python3 -m agent.rag`):
 
 ```python
 import os
@@ -326,13 +326,7 @@ def ingest(pdf_path, chunk_size=1000, delimiter="\n\n"):
 
 
 if __name__ == "__main__":
-    import sys
-    if len(sys.argv) < 2:
-        print("Usage: python -m agent.rag <pdf_path> [chunk_size]")
-        sys.exit(1)
-    pdf_path = sys.argv[1]
-    chunk_size = int(sys.argv[2]) if len(sys.argv) > 2 else 1000
-    print(ingest(pdf_path, chunk_size=chunk_size))
+    print(ingest("data/sample.pdf", chunk_size=400))
 ```
 
 Replace `tests/test_rag.py` with (new: a `TestIngest` class; fake `chromadb`/`pypdf` modules are injected before import and `_embed` is stubbed, so ingestion is tested without a real PDF, database, or Ollama):
@@ -474,10 +468,10 @@ mkdir -p data
 curl -L -o data/sample.pdf https://raw.githubusercontent.com/iamjonjackson/agentic-ai-tutorial/main/01-rag-tutorial/data/sample.pdf
 ```
 
-Then ingest:
+Then ingest (no arguments needed — the sample PDF is hard-coded in the `__main__` block):
 
 ```bash
-python3 -m agent.rag data/sample.pdf 400
+python3 -m agent.rag
 ```
 
 Expected: `ingested 5 chunks from data/sample.pdf` (one chunk per paragraph). The `.rag/` directory now exists on disk — that is the persisted vector store.
@@ -754,9 +748,9 @@ Expected: the top passages, led by the paragraph beginning "Embeddings are dense
 
 ## Step 5 — CLI entrypoint for ingestion ([c8f7135](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/c8f7135b4bc1fca9b61ceecb62ed8a1bec794c7e))
 
-**Goal:** index a PDF without editing code. (Step 3 already used this command once the pieces existed; here the CLI becomes explicit and tested.)
+**Goal:** ingest any PDF from the command line without editing code — step 3 hard-coded the sample PDF, here a `main()` parses `<pdf> [chunk_size]` arguments and is covered by tests.
 
-Replace `agent/rag.py` with (refactor: the step-3 `__main__` block becomes a testable `main()` function, so you can ingest with `python3 -m agent.rag <pdf> [chunk_size]` without editing code):
+Replace `agent/rag.py` with (new: a `main()` entrypoint that parses `<pdf> [chunk_size]` arguments — replacing step 3's hard-coded sample-PDF run — so any PDF can be ingested with `python3 -m agent.rag <pdf> [chunk_size]` without editing code):
 
 ```python
 import os
