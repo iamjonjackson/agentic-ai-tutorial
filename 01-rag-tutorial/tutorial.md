@@ -273,7 +273,7 @@ Expected: `dim: 768` followed by 5 floats (e.g. `[0.0123, -0.0456, ...]`) — a 
 
 **Goal:** a persistent ChromaDB collection (stored under `.rag/`) and `ingest(pdf_path)`, which extracts PDF text with pypdf, chunks it, embeds every chunk in one batch, and stores chunks + embeddings + stable ids. This step ships `data/sample.pdf`, a 5-paragraph sample document.
 
-Replace `agent/rag.py` with (new: `ingest(pdf_path)`, which extracts PDF text with pypdf, chunks it, embeds every chunk in one batch, and stores chunks + embeddings + stable ids in a persistent ChromaDB collection under `.rag/`):
+Replace `agent/rag.py` with (new: `ingest(pdf_path)`, which extracts PDF text with pypdf, chunks it, embeds every chunk in one batch, and stores chunks + embeddings + stable ids in a persistent ChromaDB collection under `.rag/`, plus a minimal `if __name__ == "__main__":` block so the `python3 -m agent.rag` command below works from this step on):
 
 ```python
 import os
@@ -323,6 +323,16 @@ def ingest(pdf_path, chunk_size=1000, delimiter="\n\n"):
     ids = [f"{pdf_path}-{i}" for i in range(len(chunks))]
     col.add(documents=chunks, embeddings=embeddings, ids=ids)
     return f"ingested {len(chunks)} chunks from {pdf_path}"
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) < 2:
+        print("Usage: python -m agent.rag <pdf_path> [chunk_size]")
+        sys.exit(1)
+    pdf_path = sys.argv[1]
+    chunk_size = int(sys.argv[2]) if len(sys.argv) > 2 else 1000
+    print(ingest(pdf_path, chunk_size=chunk_size))
 ```
 
 Replace `tests/test_rag.py` with (new: a `TestIngest` class; fake `chromadb`/`pypdf` modules are injected before import and `_embed` is stubbed, so ingestion is tested without a real PDF, database, or Ollama):
@@ -746,7 +756,7 @@ Expected: the top passages, led by the paragraph beginning "Embeddings are dense
 
 **Goal:** index a PDF without editing code. (Step 3 already used this command once the pieces existed; here the CLI becomes explicit and tested.)
 
-Replace `agent/rag.py` with (new: a `main()` entrypoint so you can ingest with `python3 -m agent.rag <pdf> [chunk_size]` instead of calling functions by hand):
+Replace `agent/rag.py` with (refactor: the step-3 `__main__` block becomes a testable `main()` function, so you can ingest with `python3 -m agent.rag <pdf> [chunk_size]` without editing code):
 
 ```python
 import os
