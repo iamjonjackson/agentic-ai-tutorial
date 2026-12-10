@@ -20,10 +20,10 @@ Build RAG from scratch and **see it work at every step**: ingest a PDF, split it
 | --- | --- | --- |
 | 1 | Project scaffold + delimiter-aware chunking | [c2f36c7](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/c2f36c72ca3854c83053e2e7f66168e73ae6d4e3) |
 | 2 | Ollama embedding client (real embeddings) | [e86efcd](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/e86efcde944c63dc82e16d5ee1f116d0af52a7ed) |
-| 3 | Ingest a PDF into ChromaDB (embeddings generated and stored) | [ce07665](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/dc438d6e4ad2d82955e1542b2e7e7d35ef71d52f) |
-| 4 | Semantic search + `search_docs` tool registration | [5d8eaed](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/d7e1301058360a09feab8d903491f42a223569ed) |
-| 5 | CLI entrypoint for ingestion | [c8f7135](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/d8c26caa2d560fb54a73a1774e2a4a0888aa541c) |
-| 6 | CLI commands to inspect and query the store (`count`, `peek`, `search`) | [f5b1eea](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/c10f88fbc78b37394b63c09fa4da4f05564012de) |
+| 3 | Ingest a PDF into ChromaDB (embeddings generated and stored) | [ce07665](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/ce076657fcc331a84e0fee1e963727225597152d) |
+| 4 | Semantic search + `search_docs` tool registration | [5d8eaed](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/5d8eaedc17f32bcb85cd0b04d318a23eae7dfe6e) |
+| 5 | CLI entrypoint for ingestion | [c8f7135](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/c8f7135b4bc1fca9b61ceecb62ed8a1bec794c7e) |
+| 6 | CLI commands to inspect and query the store (`count`, `peek`, `search`) | [f5b1eea](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/f5b1eea067fea98ecd7424824a30c8e5c826317d) |
 
 ## Setup (do this once, before step 1)
 
@@ -269,11 +269,11 @@ Expected: `dim: 768` followed by 5 floats (e.g. `[0.0123, -0.0456, ...]`) — a 
 
 ---
 
-## Step 3 — Ingest a PDF: generate and store embeddings ([ce07665](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/dc438d6e4ad2d82955e1542b2e7e7d35ef71d52f))
+## Step 3 — Ingest a PDF: generate and store embeddings ([ce07665](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/ce076657fcc331a84e0fee1e963727225597152d))
 
 **Goal:** a persistent ChromaDB collection (stored under `.rag/`) and `ingest(pdf_path)`, which extracts PDF text with pypdf, chunks it, embeds every chunk in one batch, and stores chunks + embeddings + stable ids. This step ships `data/sample.pdf`, a 5-paragraph sample document.
 
-Replace `agent/rag.py` with (new: `ingest(pdf_path)`, which extracts PDF text with pypdf, chunks it, embeds every chunk in one batch, and stores chunks + embeddings + stable ids in a persistent ChromaDB collection under `.rag/`, plus a hard-coded `if __name__ == "__main__":` block that ingests `data/sample.pdf` when you run `python3 -m agent.rag`):
+Replace `agent/rag.py` with (new: `ingest(pdf_path)`, which extracts PDF text with pypdf, chunks it, embeds every chunk in one batch, and stores chunks + embeddings + stable ids in a persistent ChromaDB collection under `.rag/`):
 
 ```python
 import os
@@ -323,10 +323,6 @@ def ingest(pdf_path, chunk_size=1000, delimiter="\n\n"):
     ids = [f"{pdf_path}-{i}" for i in range(len(chunks))]
     col.add(documents=chunks, embeddings=embeddings, ids=ids)
     return f"ingested {len(chunks)} chunks from {pdf_path}"
-
-
-if __name__ == "__main__":
-    print(ingest("data/sample.pdf", chunk_size=400))
 ```
 
 Replace `tests/test_rag.py` with (new: a `TestIngest` class; fake `chromadb`/`pypdf` modules are injected before import and `_embed` is stubbed, so ingestion is tested without a real PDF, database, or Ollama):
@@ -468,10 +464,10 @@ mkdir -p data
 curl -L -o data/sample.pdf https://raw.githubusercontent.com/iamjonjackson/agentic-ai-tutorial/main/01-rag-tutorial/data/sample.pdf
 ```
 
-Then ingest (no arguments needed — the sample PDF is hard-coded in the `__main__` block):
+Then ingest:
 
 ```bash
-python3 -m agent.rag
+python3 -m agent.rag data/sample.pdf 400
 ```
 
 Expected: `ingested 5 chunks from data/sample.pdf` (one chunk per paragraph). The `.rag/` directory now exists on disk — that is the persisted vector store.
@@ -488,7 +484,7 @@ Expected: `chunks stored: 5`, then `embedding dim: 768`, then the start of the f
 
 ---
 
-## Step 4 — Semantic search and the `search_docs` tool ([5d8eaed](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/d7e1301058360a09feab8d903491f42a223569ed))
+## Step 4 — Semantic search and the `search_docs` tool ([5d8eaed](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/5d8eaedc17f32bcb85cd0b04d318a23eae7dfe6e))
 
 **Goal:** `search(query, k=3)` — embed the query, run a nearest-neighbor query against the collection, and join the top-k passages. Also register `search_docs` in `RAG_TOOLS`/`RAG_TOOL_IMPLS` so an agent loop can later call retrieval as just another tool.
 
@@ -746,11 +742,11 @@ Expected: the top passages, led by the paragraph beginning "Embeddings are dense
 
 ---
 
-## Step 5 — CLI entrypoint for ingestion ([c8f7135](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/d8c26caa2d560fb54a73a1774e2a4a0888aa541c))
+## Step 5 — CLI entrypoint for ingestion ([c8f7135](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/c8f7135b4bc1fca9b61ceecb62ed8a1bec794c7e))
 
-**Goal:** ingest any PDF from the command line without editing code — step 3 hard-coded the sample PDF, here a `main()` parses `<pdf> [chunk_size]` arguments and is covered by tests.
+**Goal:** index a PDF without editing code. (Step 3 already used this command once the pieces existed; here the CLI becomes explicit and tested.)
 
-Replace `agent/rag.py` with (new: a `main()` entrypoint that parses `<pdf> [chunk_size]` arguments — replacing step 3's hard-coded sample-PDF run — so any PDF can be ingested with `python3 -m agent.rag <pdf> [chunk_size]` without editing code):
+Replace `agent/rag.py` with (new: a `main()` entrypoint so you can ingest with `python3 -m agent.rag <pdf> [chunk_size]` instead of calling functions by hand):
 
 ```python
 import os
@@ -1032,7 +1028,7 @@ python3 -m agent.rag                        # no args -> usage message, exit cod
 
 ---
 
-## Step 6 — CLI commands to inspect and query the store ([f5b1eea](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/c10f88fbc78b37394b63c09fa4da4f05564012de))
+## Step 6 — CLI commands to inspect and query the store ([f5b1eea](https://github.com/iamjonjackson/agentic-ai-tutorial/commit/f5b1eea067fea98ecd7424824a30c8e5c826317d))
 
 **Goal:** make progress visible from the command line: `count`, `peek`, and `search` subcommands alongside ingestion.
 
@@ -1392,12 +1388,11 @@ Expected: `count` prints the number of stored chunks; `peek 2` prints the first 
 
 ## Wrap-up exercise
 
-Re-ingest with different chunk sizes and watch retrieval change. The vector store persists in `.rag/`, and chunk ids are derived from the file path — so delete the old embeddings store before re-ingesting with a new chunk size, or the new chunks collide with the old ones:
+Re-ingest with different chunk sizes and watch retrieval change:
 
 ```bash
 python3 -m agent.rag data/sample.pdf 100
 python3 -m agent.rag search "what happens when a chunk boundary splits a fact?" 2
-rm -rf .rag    # delete the old embeddings store before re-ingesting
 python3 -m agent.rag data/sample.pdf 2000
 python3 -m agent.rag search "what happens when a chunk boundary splits a fact?" 2
 ```
@@ -1406,5 +1401,8 @@ With tiny chunks the answer is precise but may miss context; with one giant chun
 
 ## Production parallels
 
-Retrieval as a tool the model chooses to call — identical to how production agents answer document questions without stuffing whole files into the context window. Real-world simplifications here: no chunk overlap, no metadata filters, no hybrid keyword+vector search, no re-ranking.
+Retrieval as a tool the model chooses to call — identical to how production agents answer document questions without stuffing whole files into the context window. Real-world simplifications here: no chunk overlap, no metadata filters, no hybrid keyword+vector search, no re-ranking, no provenance.
 
+## What's next
+
+Agentic tutorials (agent loops, tools, policy, memory) will be added to this repo as `tutorial/02-*.md` and matching commits on `main`, in the same step-per-commit manner.

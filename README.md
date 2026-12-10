@@ -5,8 +5,9 @@ A collection of hands-on, build-from-scratch tutorials. Each tutorial lives in i
 ## Tutorials
 
 - [01 — Retrieval-Augmented Generation (RAG)](01-rag-tutorial/tutorial.md) (in [`01-rag-tutorial/`](01-rag-tutorial/)) — ingest a PDF, embed its chunks with a local Ollama model, store them in ChromaDB, and search them semantically.
+- [02 — Local AI Agent](02-local-ai-agent-tutorial/tutorial.md) (in [`02-local-ai-agent-tutorial/`](02-local-ai-agent-tutorial/)) — chat loop, agent loop with structured tool calls, jailed filesystem tools, grep-style search, a permission layer, and project memory, all against local Ollama.
 
-More tutorials (agentic loops, tools, policy, memory) will be added as `02-…`, `03-…`, etc.
+More tutorials will be added as `03-…`, `04-…`, etc.
 
 ## How to work through a tutorial
 
