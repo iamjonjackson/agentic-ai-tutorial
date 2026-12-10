@@ -1997,6 +1997,15 @@ Expected: `Ran 22 tests ... OK`.
 
 You now have a local agent with tools, a path jail, human approval for writes, and project memory. Natural next steps (later tutorials): wire in the RAG `search_docs` tool from tutorial 01, add more tools, streaming, and evaluation.
 
+## Limitations & possible extensions (TODOs)
+
+- No chunk overlap in RAG (tutorial 01) — answers spanning a chunk boundary get missed; add sliding windows.
+- No hybrid keyword+vector search, metadata filters, re-ranking, or provenance/citations in retrieval.
+- No streaming or parallel tool calls — results are single-shot; no context compaction near the token limit.
+- Policy is a static allow/ask/deny set — no argument-level analysis or OS-level sandbox (seatbelt/landlock) behind the path jail.
+- No PII scrubbing of tool results, no external connectors (e.g. Gmail), no voice I/O, no multi-provider model gateway.
+- No evaluation harness — add scripted test prompts with expected tool calls to catch regressions per commit.
+
 ## Production parallels
 
 - The outer loop + inner tool-dispatch loop mirrors Claude Code / Codex CLI; `max_turns` mirrors their loop limits.
